@@ -149,10 +149,11 @@ async function refreshStatus() {
     return;
   }
   setAgent(state.overview.agent);
+  demoNote(state.overview);
   // Re-render only when something visible changed, so open tooltips/tables aren't reset every poll.
   const o = state.overview, s0 = o.sessions[0];
   const sig = JSON.stringify([o.agent.online, o.now_playing.map((p) => [p.game_id, p.start_ts, p.live]),
-    o.sessions.length, s0 && Math.floor(s0.end_ts / 60)]);
+    o.sessions.length, s0 && Math.floor(s0.end_ts / 60), o.library.length, o.setup]);
   if (state.view === "overview" && sig !== state.sig) renderOverview();
   state.sig = sig;
 }
@@ -161,4 +162,31 @@ function setAgent(a) {
   el.className = "agent " + (a ? (a.online ? "on" : "off") : "off");
   el.querySelector("span").textContent = !a ? "Server unreachable"
     : a.online ? `Tracking on ${a.host || "your PC"}` : (a.last_seen ? `PC offline, last seen ${ago(a.last_seen)}` : "Waiting for your PC");
+}
+
+// ---------------- the demo note (every page) ----------------
+
+// A command with a copy button. The command is plain text: it's escaped here.
+function cmdHtml(cmd) {
+  return `<span class="cmdline"><code>${esc(cmd)}</code><button class="linkish" type="button" data-copy="${esc(cmd)}">Copy</button></span>`;
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-copy]");
+  if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copy); toast("Copied"); } catch { toast("Couldn't copy: select the command instead"); }
+});
+
+function demoNote(o) {
+  const el = document.getElementById("demo-note");
+  const show = o.demo && sessionStorage.getItem("gt-demo-note") !== "closed";
+  if (!show) { el.hidden = true; return; }
+  if (!el.hidden) return;
+  el.innerHTML = `<div class="demo-note-in"><b>Demo</b>
+    <span>Everything here is made up. Track your own games on a Windows PC: ${cmdHtml(o.run)}</span>
+    <button class="demo-note-x" type="button" aria-label="Hide this note">×</button></div>`;
+  el.querySelector(".demo-note-x").addEventListener("click", () => {
+    sessionStorage.setItem("gt-demo-note", "closed");
+    el.hidden = true;
+  });
+  el.hidden = false;
 }

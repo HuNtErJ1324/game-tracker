@@ -63,6 +63,7 @@ def cmd_all(args):
     from .agent import Agent
     _data_folder()
     port = args.port or int(config.get("web_port") or 8787)
+    server.STATE.local_agent = True
     httpd = server.serve(args.host, port)
     url = f"http://localhost:{port}"
     print(f"Game Tracker running at {url}  (Ctrl+C to stop)")

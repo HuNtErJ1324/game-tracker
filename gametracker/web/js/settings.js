@@ -79,7 +79,7 @@ async function viewSettings() {
     </div>
     <div class="panel">
       <h3>Run the server elsewhere</h3>
-      <p class="sub">To keep the dashboard on a home server (reachable over Tailscale), run the server there, then point your gaming PC's tracker at it with this server's agent token:</p>
+      <p class="sub">To keep the dashboard on a home server (reachable over Tailscale), run the server there, then point your gaming PC's tracker at it with this server's agent token. Run the command on the PC (it needs <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">uv</a>), with this server's address as the PC reaches it; from a copy of the repository, <code>start.bat agent</code> takes the same options.</p>
       <button class="btn" id="show-token">Show agent command</button>
       <pre class="cmd" id="token-cmd" hidden></pre>
       ${field("allowed_hosts", "Extra hostnames", "Comma-separated. localhost, IP addresses, Tailscale *.ts.net names and bare machine names already work.")}
@@ -127,7 +127,7 @@ async function viewSettings() {
   document.getElementById("show-token").addEventListener("click", async () => {
     const { token } = await api("/api/settings/agent-token");
     const pre = document.getElementById("token-cmd");
-    pre.textContent = `start.bat agent --server ${location.origin} --token ${token}`;
+    pre.textContent = `${state.overview?.run || "gametracker"} agent --server ${location.origin} --token ${token}`;
     pre.hidden = false;
   });
   if (s.video_evidence) captureStatus(0, (state.capRun = (state.capRun || 0) + 1));

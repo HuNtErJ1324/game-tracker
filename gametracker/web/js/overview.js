@@ -52,6 +52,7 @@ function renderOverview() {
   const jump = d.library.filter((g) => !g.hidden && g.last_played).slice(0, 8);
 
   $app.innerHTML = `${hero}
+    ${!d.demo && d.setup && !d.setup.played ? setupHtml(d) : ""}
     ${jump.length ? `<section class="panel">
       <div class="section-head"><h2>Jump back in</h2><a class="linkish" href="#/library" style="margin:0">Library</a></div>
       <div class="shelf-row">${jump.map(coverHtml).join("")}</div>
@@ -76,6 +77,42 @@ function renderOverview() {
     </section>`;
   setBg(document.getElementById("hero"), art(lib[heroGame] || { id: heroGame }).hero);
   drawChart(document.getElementById("chart-body"), d.sessions, lib);
+  const tok = document.getElementById("setup-token");
+  if (tok) tok.addEventListener("click", async () => {
+    const { token } = await api("/api/settings/agent-token");
+    const out = document.getElementById("setup-cmd");
+    out.innerHTML = cmdHtml(`${d.run} agent --server ${location.origin} --token ${token}`);
+    out.hidden = false;
+    tok.hidden = true;
+  });
+}
+
+// Getting started: shown on the Overview until the first play session is tracked.
+function setupHtml(d) {
+  const s = d.setup;
+  const step = (done, title, body, optional = false) => `<li class="${done ? "done" : ""}">
+    <span class="box" aria-hidden="true">${done ? "✓" : ""}</span>
+    <div><div class="step-title">${title}${optional ? ` <span class="opt">optional</span>` : ""}<span class="sr-only">${done ? " (done)" : ""}</span></div>
+    <div class="sub">${body}</div></div></li>`;
+  const tracker = s.tracker === "here"
+    ? step(s.games > 0, "Find your games", s.games > 0
+      ? `The tracker on this PC found ${s.games} game${s.games === 1 ? "" : "s"}. <a href="#/library">Library</a>`
+      : "The tracker on this PC is reading your launchers. Your games show up here in a minute or so.")
+    : step(s.agent_seen, "Run the tracker on your gaming PC", s.agent_seen
+      ? `Your PC${d.agent.host ? `, ${esc(d.agent.host)},` : ""} has reported in.`
+      : `Games can only be tracked on Windows. On your gaming PC, install <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">uv</a>, then run the command below. Use this server's address as your PC reaches it (its Tailscale name, for example).
+        <div style="margin-top:10px"><button class="btn" type="button" id="setup-token">Show the command</button><div id="setup-cmd" hidden></div></div>`);
+  const extras = [s.battletag && "Overwatch BattleTag", s.youtube && "YouTube API key"].filter(Boolean);
+  return `<section class="panel setup">
+    <div class="section-head"><h2>Get set up</h2><span class="sub">Shown until your first session is tracked</span></div>
+    <ol class="steps">
+      ${tracker}
+      ${step(s.played, "Play something", "Start any game. A session timer appears at the top of this page, and stats sync on their own when you finish.")}
+      ${step(s.claude, "Add a Claude API key", `For the coach, the improvement tips, death reviews and guide notes. Everything else works without one. <a href="#/settings">Settings</a>`, true)}
+      ${step(s.prime_agent, "Install prime-agent", `Gives the coach memory, your full data and tools, and GPT models on your ChatGPT plan. Without it, Claude models answer through the Claude API directly. <a href="https://github.com/HuNtErJ1324/game-tracker#coach-harness" target="_blank" rel="noopener">How</a>`, true)}
+      ${step(extras.length === 2, "More sources", `${extras.length ? `Added: ${extras.join(", ")}. ` : ""}An Overwatch BattleTag for Overwatch stats, and a YouTube API key for the guides knowledge base. <a href="#/settings">Settings</a>`, true)}
+    </ol>
+  </section>`;
 }
 
 function chartTotal(sessions) {

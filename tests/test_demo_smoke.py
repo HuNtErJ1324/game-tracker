@@ -267,3 +267,12 @@ def test_actions_need_setup_not_crash(demo):
 def test_no_server_errors_logged(crawled, demo):
     log = demo.log.read_text(encoding="utf-8")
     assert "Traceback" not in log, log[-4000:]
+
+
+def test_the_demo_says_it_is_one(demo):
+    """The dashboard's demo note, and the coach falling back to the Claude API (there's no prime-agent in the demo)."""
+    o = demo.ok("/api/overview")
+    assert o["demo"] is True and o["run"].startswith("uvx --from git+https://github.com/"), o.get("run")
+    assert o["setup"]["played"] and not o["setup"]["claude"], o["setup"]
+    h = demo.ok("/api/settings")["harness"]
+    assert (h["setting"], h["backend"], h["prime_agent"]) == ("auto", "anthropic", False), h

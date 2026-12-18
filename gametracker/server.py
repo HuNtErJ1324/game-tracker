@@ -15,7 +15,7 @@ import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 
-from . import art, config, db, games, improve, kb, tips
+from . import RUN, art, config, db, games, improve, kb, tips
 
 WEB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 # Static files game plugins serve (map images and the like): GET <prefix><name>.png
@@ -29,6 +29,8 @@ class State:
         self.lock = threading.Lock()
         self.agent = {"ts": 0, "host": None, "now_playing": [], "sync_status": {}}
         self.commands = []
+        self.demo = False         # serving the demo's made-up data
+        self.local_agent = False  # the tracker runs in this process (`gametracker` on the gaming PC)
 
     def push(self, cmd):
         with self.lock:
@@ -118,12 +120,16 @@ def page_detail(gid, key):
 
 def overview():
     since = time.time() - 35 * 86400
+    lib = db.library()
     return {
         "agent": {"online": STATE.online(), "host": STATE.agent["host"], "last_seen": STATE.agent["ts"]},
         "now_playing": STATE.agent["now_playing"] if STATE.online() else [],
         "sessions": db.sessions(since=since, limit=2000),
         "library": [{**{k: g[k] for k in ("id", "name", "source", "total_sec", "last_played", "hidden")},
-                     "art": art.for_game(g)} for g in db.library()],
+                     "art": art.for_game(g)} for g in lib],
+        "demo": STATE.demo,
+        "setup": setup(lib),
+        "run": RUN,  # the command that starts the tracker on a gaming PC
     }
 
 
@@ -131,6 +137,21 @@ def settings():
     """Settings for the dashboard (secrets masked), with what the coach's "auto" harness comes to."""
     from . import coach
     return {**config.public(), "harness": coach.harness()}
+
+
+def setup(lib):
+    """What the Overview's getting-started list checks off, until the first session is tracked."""
+    from . import coach
+    return {
+        "tracker": "here" if STATE.local_agent else "elsewhere",  # in this process, or on a gaming PC reporting in
+        "agent_seen": bool(STATE.agent["ts"]),
+        "games": sum(1 for g in lib if not g["hidden"]),
+        "played": any(g["session_count"] for g in lib),
+        "claude": bool(config.get("anthropic_api_key")),
+        "prime_agent": coach.harness()["prime_agent"],
+        "youtube": bool(config.get("youtube_api_key")),
+        "battletag": bool(config.get("overwatch_battletag")),
+    }
 
 
 def match_brief(data):

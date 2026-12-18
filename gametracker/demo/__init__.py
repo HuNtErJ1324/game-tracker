@@ -110,6 +110,7 @@ def start(host="127.0.0.1", port=None):
     tips.init()
     last_seen = seed()
     server.STATE.agent["ts"] = last_seen  # "PC offline, last seen ..." rather than waiting for a PC that never comes
+    server.STATE.demo = True  # the dashboard says so on every page
     from . import valorant
     server.PLUGIN_FILES["/valmap/"] = valorant.minimap  # the browser loads minimaps from valorant-api.com itself
     return server.serve(host, port or PORT, background=False), folder, keep

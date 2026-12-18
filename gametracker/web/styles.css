@@ -76,6 +76,28 @@ h3 { font: 400 0.7rem/1.4 var(--mono); text-transform: uppercase; letter-spacing
 .agent.off i { background: var(--bad); }
 
 main { padding: 0 var(--gutter) 80px; max-width: 1320px; margin: 0 auto; outline: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- the demo note, commands, getting started ---------- */
+.demo-note { max-width: 1320px; margin: 16px auto 0; padding: 0 var(--gutter); }
+.demo-note-in { display: flex; align-items: center; gap: 14px; padding: 9px 12px; border: 1px solid var(--line-strong); background: var(--raised); font-size: 0.86rem; color: var(--text-2); }
+.demo-note-in b { flex: none; font: 600 0.66rem var(--mono); text-transform: uppercase; letter-spacing: 0.08em; padding: 2px 6px; background: #fff; color: #000; }
+.demo-note-in span { flex: 1; min-width: 0; }
+.demo-note-x { flex: none; background: none; border: 0; color: var(--muted); font-size: 1.2rem; line-height: 1; padding: 0 4px; cursor: pointer; }
+.demo-note-x:hover { color: var(--text); }
+.cmdline { display: inline-flex; align-items: baseline; gap: 10px; max-width: 100%; }
+.cmdline code { font: 0.78rem var(--mono); color: var(--text); background: #000; border: 1px solid var(--line); padding: 2px 6px; overflow-wrap: anywhere; }
+.cmdline .linkish { margin: 0; }
+.setup .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.setup .steps li { display: flex; gap: 14px; align-items: flex-start; }
+.setup .box { flex: none; width: 18px; height: 18px; margin-top: 2px; border: 1px solid var(--line-strong); display: grid; place-items: center; font: 600 0.7rem var(--mono); color: #000; }
+.setup .done .box { background: var(--good); border-color: var(--good); }
+.setup .step-title { font-weight: 500; }
+.setup .done .step-title { color: var(--text-2); }
+.setup .opt { margin-left: 6px; font: 0.62rem var(--mono); text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.setup .sub { font-size: 0.86rem; margin-top: 2px; }
+.setup .sub a { color: var(--text); }
+.sub code, .help code { font: 0.84em var(--mono); background: var(--raised); padding: 1px 5px; }
 section { margin-top: 24px; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
 .section-head .sub, .section-head > span { font: 0.7rem var(--mono); text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
