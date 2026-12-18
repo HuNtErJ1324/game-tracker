@@ -49,8 +49,9 @@ def _data_folder():
     """Print the data folder, and refuse one the demo filled: real tracking on top of made-up data would mix the two."""
     from . import config, datadir
     if os.path.exists(os.path.join(config.DATA_DIR, datadir.DEMO_MARKER)):
-        sys.exit(f"{config.DATA_DIR} holds the demo's made-up data. Delete that folder (or point GAMETRACKER_DATA "
-                 "at another one) to start tracking for real.")
+        where = " (./data next to docker-compose.yml)" if os.path.exists("/.dockerenv") else ""
+        sys.exit(f"{config.DATA_DIR}{where} holds the demo's made-up data. Delete that folder (or point "
+                 "GAMETRACKER_DATA at another one) to start tracking for real.")
     print(f"Data folder: {config.DATA_DIR}")
 
 
