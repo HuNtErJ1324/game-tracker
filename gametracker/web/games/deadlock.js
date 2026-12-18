@@ -202,6 +202,8 @@ function viewDeadlockMatch(res, mid) {
   const m = res.match.data, gid = res.game.id, tracks = (res.extra || {}).tracks, rep = m.replay;
   const tone = m.won ? "good" : "bad";
   const fact = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
+  // The teams' average ranks go next to the queue: as a tile, "Ritualist 5 v Ritualist 4" is too long for the strip.
+  const rank = m.ally_rank || m.enemy_rank ? ` (average rank ${esc(m.ally_rank || "?")} v ${esc(m.enemy_rank || "?")})` : "";
   const build = (m.build || []).map((b) => `<li class="slot-${esc(b.slot || "")}${b.sold ? " sold" : ""}" title="${esc(`${b.name}, ${dlNum(b.cost)} souls${b.sold ? `, sold at ${mmss(b.sold)}` : ""}`)}">
       ${safeUrl(b.icon) ? `<img src="${esc(b.icon)}" alt="" loading="lazy">` : ""}<span>${esc(b.name)}</span><time>${mmss(b.t)}</time></li>`).join("");
   const deaths = (m.deaths_at || []).map((d) => {
@@ -213,13 +215,12 @@ function viewDeadlockMatch(res, mid) {
   }).join("");
   const bar = (title, rows, label) => barsHtml({ title, items: rows.map((x) => ({ label: x[label], value: x.damage ?? x.n, display: x.damage != null ? dlNum(x.damage) : `${x.n}` })) });
   $app.innerHTML = `<section class="banner" id="banner">
-      <div class="sub"><a href="${gameHref(gid)}">${esc(res.game.name || "Deadlock")}</a>, ${esc(m.queue || "")}, ${new Date(m.start * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}${rep ? ", replay read" : ""}</div>
+      <div class="sub"><a href="${gameHref(gid)}">${esc(res.game.name || "Deadlock")}</a>, ${esc(m.queue || "")}${rank}, ${new Date(m.start * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}${rep ? ", replay read" : ""}</div>
       <h1 class="with-icon">${safeUrl(m.hero_icon) ? `<img src="${esc(m.hero_icon)}" alt="">` : ""}<span><span class="${tone}">${m.won ? "Victory" : "Defeat"}</span> as ${esc(m.hero)}</span></h1>
       <div class="facts">
         ${fact(`${m.kills}/${m.deaths}/${m.assists}`, "K / D / A")}${fact(dlNum(m.souls), `Souls, ${dlNum(m.spm)} / min`)}
         ${fact(`${m.last_hits} / ${m.denies}`, "Last hits / denies")}${fact(dlNum(m.player_damage), "Hero damage")}${fact(dlNum(m.obj_damage), "Objective damage")}
         ${fact(dlNum(m.healing), "Healing")}${m.accuracy != null ? fact(`${m.accuracy}%`, "Accuracy") : ""}${fact(esc(m.lane || "?"), "Lane")}${fact(mmss(m.length_sec), "Length")}
-        ${m.ally_rank || m.enemy_rank ? fact(`${esc(m.ally_rank || "?")} v ${esc(m.enemy_rank || "?")}`, "Average rank") : ""}
       </div>
     </section>
     <section class="match-grid">
