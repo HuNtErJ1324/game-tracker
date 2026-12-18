@@ -97,7 +97,7 @@ docker compose up -d
 tailscale serve --bg 8787
 ```
 
-This runs two containers built from the same Dockerfile: the server, and the coach with [prime-agent](#coach-harness) already installed in it. `tailscale serve` publishes the dashboard on your tailnet with HTTPS at `https://<server-name>.<your-tailnet>.ts.net`. Only your tailnet devices can reach it, and the container itself only listens on the server's loopback. Everything is stored in `./data`. After a `git pull`, run `docker compose up -d --build` to rebuild.
+This runs two containers from one image built from the Dockerfile: the server, and the coach with [prime-agent](#coach-harness) already installed in it. `tailscale serve` publishes the dashboard on your tailnet with HTTPS at `https://<server-name>.<your-tailnet>.ts.net`. Only your tailnet devices can reach it, and the container itself only listens on the server's loopback. Everything is stored in `./data`. After a `git pull`, run `docker compose up -d --build` to rebuild.
 
 Settings go in a `.env` file next to `docker-compose.yml`, all optional:
 

@@ -3,7 +3,9 @@
 # GAMETRACKER_DEMO_IF_EMPTY. See "Run the server on a home server" in the README.
 services:
   gametracker:
+    image: gametracker:local
     build: .
+    pull_policy: build   # always built from this folder, never pulled from a registry
     restart: unless-stopped
     # Only reachable from the server itself; `tailscale serve` publishes it to your tailnet.
     ports:
@@ -29,7 +31,8 @@ services:
   # memory, Python kernel), separate from any prime-agent setup on the host. It sees a read-only snapshot of the
   # tracker database, never the settings file. Not published outside the compose network.
   coach:
-    build: .
+    image: gametracker:local   # the server's image, built once for both
+    pull_policy: never
     restart: unless-stopped
     command: ["python", "-m", "gametracker", "coach-runner"]
     volumes:
