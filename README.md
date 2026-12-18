@@ -44,7 +44,7 @@ The demo runs the server only. It doesn't scan your PC or start the tracker, and
 
 1. Double-click **`start.bat`**. The first run sets up Python packages in `%LOCALAPPDATA%\GameTracker\venv` and then opens the dashboard at <http://localhost:8787>.
 2. Open **Settings** and fill in what you want to use:
-   - **Claude API key**: create one at <https://console.anthropic.com> (Settings > API keys). Paste it into the dashboard, not into a chat. You can also set the `ANTHROPIC_API_KEY` environment variable instead. If you don't have prime-agent (see [Coach engine](#coach-engine)), set **Settings > Coach > Engine for Claude models** to **Claude API directly**.
+   - **Claude API key**: create one at <https://console.anthropic.com> (Settings > API keys). Paste it into the dashboard, not into a chat. You can also set the `ANTHROPIC_API_KEY` environment variable instead. If you don't have prime-agent (see [Coach harness](#coach-harness)), set **Settings > Coach > Harness** to **None**.
    - **Overwatch BattleTag** (`Name#1234`). In Overwatch, set Options > Social > Career Profile Visibility to **Public**.
    - **YouTube API key** for the guides knowledge base (optional).
 3. Play something. The Overview page shows a live session timer, and stats sync on their own when you finish.
@@ -114,7 +114,7 @@ For each game you've played in the last three weeks, once a week (or when you pr
 
 Only the notes and links are kept, never the transcripts. You can also paste a video link to add one guide. YouTube blocks caption downloads from most servers, so the gaming PC downloads them when it's online: at most 40 a day, a few seconds apart, and none for a day after YouTube refuses one. The coach reads the notes, and with prime-agent it can save, fix or remove notes too.
 
-## Coach engine
+## Coach harness
 
 The coach answers on each game page, on each match page, and on the **Coach** page, which keeps every conversation (grouped by date, searchable, with rename and delete). Each game has a current conversation; **New conversation** starts another, and each match gets its own. A conversation about **All games** covers your whole library.
 
@@ -149,9 +149,10 @@ build from the next question on, with no restart.
 
 The program is mounted read-only. Without Docker the server runs prime-agent itself, from `PRIME_AGENT_BIN` or your `PATH`.
 
-**Settings > Coach > Engine for Claude models > Claude API directly** needs nothing but the API key. That mode has no
-memory between conversations and can't query the database (it gets the same summary of your data with each question),
-but it can use Claude's server-side web search.
+prime-agent is the harness for every model, Claude and ChatGPT. **Settings > Coach > Harness > None** asks Claude models
+through the Claude API directly instead, and needs nothing but the API key. That mode has no memory between
+conversations and can't query the database (it gets the same summary of your data with each question), but it can use
+Claude's server-side web search. ChatGPT models always run through prime-agent.
 
 ### Models
 
@@ -166,7 +167,9 @@ questions (prime-agent carries the session over).
   paste that page's address back into Settings. The credential goes into the coach's own prime-agent home
   (`data/coach-home/.prime/agent/auth.json`), separate from your Codex or host prime-agent sign-ins, and prime-agent
   keeps it fresh. The list of GPT models is whatever the installed prime-agent offers for the plan
-  (`prime-agent model list`), so `prime-agent update` brings new ones. GPT models always run through prime-agent.
+  (`prime-agent model list`), so `prime-agent update` brings new ones. A model OpenAI has released that prime-agent
+  doesn't list yet can go in `NEW_GPT_MODELS` in `coach_runner.py` (GPT-6.3 Astra was the first): the coach adds it
+  to `models.json` in its own home until prime-agent's model catalog has it. GPT models always run through prime-agent.
   Signing in from a terminal works too: `docker compose exec coach /opt/prime-agent/bin/prime-agent`, then `/login`.
 
 Only the coach can use GPT models: improvement tips, death reviews and the guides knowledge base still run on Claude.
@@ -278,7 +281,7 @@ gametracker/
   web/              dashboard (vanilla HTML/CSS/JS, no build step)
     js/               one script per page or area
     games/            each game's match page
-tests/              the demo smoke test and the offline switch's test
+tests/              the demo smoke test, and tests of the offline switch and the coach's own prime-agent home
 docs/               screenshots
 Dockerfile, docker-compose.yml   server and coach containers
 start.bat, start-hidden.vbs      Windows launchers
@@ -290,7 +293,7 @@ start.bat, start-hidden.vbs      Windows launchers
 uv run --no-project --with-requirements requirements.txt --with pytest pytest tests
 ```
 
-(or `pip install pytest` and `python -m pytest tests`). The smoke test starts the demo on a free port (set `GAMETRACKER_TEST_PORT` to choose it), with no API keys and no internet, and opens every page and API the dashboard uses (every game, every match including the VALORANT, CS2, League and Deadlock replays, details, tips, the improve and guides pages, settings and the coach); any server error fails it. Another test checks that the demo's offline switch stops every outbound connection.
+(or `pip install pytest` and `python -m pytest tests`). The smoke test starts the demo on a free port (set `GAMETRACKER_TEST_PORT` to choose it), with no API keys and no internet, and opens every page and API the dashboard uses (every game, every match including the VALORANT, CS2, League and Deadlock replays, details, tips, the improve and guides pages, settings and the coach); any server error fails it. Two more check that the demo's offline switch stops every outbound connection, and that without Docker the coach keeps prime-agent's files in its own home, never in yours.
 
 ## Adding a game
 

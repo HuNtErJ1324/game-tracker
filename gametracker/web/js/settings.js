@@ -20,9 +20,9 @@ async function viewSettings() {
           <select id="f-coach_model" name="coach_model">${modelOptions([{ id: s.coach_model, label: s.coach_model, group: "Claude" }], s.coach_model)}</select>
           <span class="help">Used everywhere the coach answers; the chat page also has a picker of its own. Claude models use the key above; ChatGPT models use your ChatGPT plan through prime-agent, once it's signed in below.</span></div>
         <div class="field"><span class="label">ChatGPT plan</span><div id="chatgpt"><span class="help">Checking…</span></div></div>
-        <div class="field"><label for="f-coach_backend">Engine for Claude models</label>
-          <select id="f-coach_backend" name="coach_backend"><option value="prime-agent">prime-agent: memory, your full data, tools</option><option value="anthropic">Claude API directly</option></select>
-          <span class="help">ChatGPT models always run through prime-agent.</span></div>
+        <div class="field"><label for="f-coach_backend">Harness</label>
+          <select id="f-coach_backend" name="coach_backend"><option value="prime-agent">prime-agent: memory, your full data, tools</option><option value="anthropic">None: the Claude API directly (Claude models only)</option></select>
+          <span class="help">What runs the coach's model. prime-agent runs every model, Claude and ChatGPT. Without a harness, Claude models answer from the data sent with each question and have no memory, but can use Claude's own web search; ChatGPT models still run through prime-agent.</span></div>
         <div class="field"><label for="f-spoiler_level">Default spoiler level</label>
           <select id="f-spoiler_level" name="spoiler_level"><option value="none">No spoilers</option><option value="light">Light spoilers</option><option value="full">Spoilers OK</option></select></div>
         <label class="check"><input type="checkbox" name="coach_web_search" ${s.coach_web_search ? "checked" : ""}> Let the coach search the web for guides and patch notes</label>

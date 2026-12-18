@@ -157,36 +157,77 @@ def _save_thread(key, session_id):
 # input and current prices, and our copies had gone stale (Sonnet 5.5's cache reads, Haiku 5.5's context window), so
 # they're removed.
 OLD_MODEL_OVERRIDES = {"claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-1", "claude-haiku-5-5"}
+# GPT models OpenAI has released that prime-agent doesn't offer yet. On 2026-12-17 GPT-6.3 Astra (out Dec 11) was in
+# neither prime-agent 0.10.8, the 0.10.9 nightly nor the model catalog prime-agent downloads, so the pickers never showed
+# it. Each goes into models.json in the coach home with its predecessor's settings from that catalog (GPT-6.2 Astra's;
+# OpenAI prices them the same) until the downloaded catalog lists it.
+NEW_GPT_MODELS = [
+    {"id": "gpt-6.3-astra", "name": "GPT-6.3 Astra", "api": "openai-codex-responses",
+     "baseUrl": "https://chatgpt.com/backend-api", "reasoning": True,
+     "thinkingLevelMap": {"off": None, "minimal": None, "low": "low", "medium": "medium", "high": "high",
+                          "xhigh": "xhigh", "max": "max"},
+     "input": ["text", "image"], "cost": {"input": 8, "output": 40, "cacheRead": 0.4, "cacheWrite": 10},
+     "contextWindow": 272000, "maxTokens": 128000},
+]
 FRAMES = os.environ.get("COACH_FRAMES")  # without Docker: the tracker's frames folder, linked into the workspace
 
 
-def _drop_old_model_overrides():
-    """Remove the Claude entries older runners wrote to models.json in the coach home, so prime-agent's bundled ones
-    apply. Anything else in the file is kept."""
-    path = os.path.join(HOME, ".prime", "agent", "models.json")
+def _agent_file(*parts):
+    """A file in prime-agent's folder in the coach home, looked up when it's used: without Docker the tracker sets
+    HOME after import (coach._local_runner), and the host's own prime-agent home must never be touched."""
+    return os.path.join(HOME, ".prime", "agent", *parts)
+
+
+def _catalog_gpt_models():
+    """The GPT model IDs in the model catalog prime-agent last downloaded into the coach home (none if it hasn't)."""
     try:
-        with open(path, encoding="utf-8") as f:
+        with open(_agent_file("models", "provider-model-catalog.v1.json"), encoding="utf-8") as f:
+            return {m.get("id") for m in json.load(f)["payload"]["models"] if m.get("provider") == "openai-codex"}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return set()
+
+
+def _sync_models_json():
+    """Keep the runner's own entries in models.json in the coach home current: none of the Claude ones older runners
+    wrote (prime-agent's bundled ones apply), and the NEW_GPT_MODELS its catalog doesn't list yet. Anything else in
+    the file is kept."""
+    models_json = _agent_file("models.json")
+    try:
+        with open(models_json, encoding="utf-8") as f:
             cfg = json.load(f)
-        anthropic = cfg["providers"]["anthropic"]
-        models = anthropic["models"]
-    except (OSError, ValueError, KeyError, TypeError):
+    except FileNotFoundError:
+        cfg = {}
+    except (OSError, ValueError):
+        return  # unreadable: prime-agent reports that itself
+    if not isinstance(cfg, dict) or not isinstance(cfg.get("providers", {}), dict):
         return
-    keep = [m for m in models if not (isinstance(m, dict) and m.get("id") in OLD_MODEL_OVERRIDES)]
-    if len(keep) == len(models):
+    before = json.dumps(cfg, sort_keys=True)
+    providers = cfg.setdefault("providers", {})
+    listed = _catalog_gpt_models()
+    for name, ours, add in (("anthropic", OLD_MODEL_OVERRIDES, []),
+                            ("openai-codex", {m["id"] for m in NEW_GPT_MODELS},
+                             [m for m in NEW_GPT_MODELS if m["id"] not in listed])):
+        prov = providers.get(name, {})
+        if not isinstance(prov, dict) or not isinstance(prov.get("models", []), list):
+            continue
+        prov["models"] = [m for m in prov.get("models", []) if not (isinstance(m, dict) and m.get("id") in ours)] + add
+        if not prov["models"]:
+            del prov["models"]
+        if prov:
+            providers[name] = prov
+        else:
+            providers.pop(name, None)
+    if not providers:
+        del cfg["providers"]
+    if json.dumps(cfg, sort_keys=True) == before:
         return
-    anthropic["models"] = keep
-    if not keep:
-        del anthropic["models"]
-        if not anthropic:
-            del cfg["providers"]["anthropic"]
-        if not cfg["providers"]:
-            del cfg["providers"]
     if not cfg:
-        os.remove(path)
+        os.remove(models_json)
         return
-    with open(path + ".tmp", "w", encoding="utf-8") as f:
+    os.makedirs(os.path.dirname(models_json), exist_ok=True)
+    with open(models_json + ".tmp", "w", encoding="utf-8") as f:
         json.dump(cfg, f, indent=2)
-    os.replace(path + ".tmp", path)
+    os.replace(models_json + ".tmp", models_json)
 
 
 def agents_md():
@@ -200,7 +241,7 @@ def agents_md():
 def prepare_workspace():
     os.makedirs(WORKSPACE, exist_ok=True)
     os.makedirs(HOME, exist_ok=True)
-    _drop_old_model_overrides()
+    _sync_models_json()
     link = os.path.join(WORKSPACE, "frames")
     if FRAMES and not os.path.exists(link):
         try:

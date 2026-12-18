@@ -199,7 +199,7 @@ def ask(game, preset="auto", question="", spoiler=None, match_id=None, gen=None,
         preset = _default_preset(game)
     q = question.strip() or PRESETS.get(preset, PRESETS["story"])
     provider, model = split_model(model or config.get("coach_model"))
-    # GPT models only run through prime-agent; the engine setting is how Claude models are reached
+    # prime-agent is the harness for every model; GPT models can't go without it, Claude models can (coach_backend)
     backend = "prime-agent" if provider == CHATGPT else (config.get("coach_backend") or "prime-agent")
     key = config.get("anthropic_api_key")
     if provider == "anthropic" and not key:
