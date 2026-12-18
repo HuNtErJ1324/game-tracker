@@ -36,6 +36,8 @@ docker compose up -d
 
 Install uv first if you don't have it. On Windows, in PowerShell: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`. On macOS and Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`.
 
+The first run downloads what Game Tracker needs. On Windows that's about 150 MB (mostly the readers for CS2 demos and Deadlock and VALORANT replays, which the tracker uses; the demo installs them too), so give it a minute or two. On macOS and Linux it's under 10 MB. Later runs start straight away.
+
 The `git+` address needs git. Without it, use the zip of the code instead: `uvx --from https://github.com/HuNtErJ1324/game-tracker/archive/refs/heads/main.zip gametracker`. From git, uvx checks for a newer version each time it starts; from the zip, add `--refresh` after `uvx` to get one.
 
 Nothing needs a key or an account until you use the Claude features (see [Quick start](#quick-start-everything-on-your-gaming-pc)). On a Mac or Linux machine, which can't track games, `gametracker` with no command opens the demo and says how to track from a Windows PC; once that machine holds a tracker's data (you ran `gametracker server` there), it starts the server instead.
@@ -95,12 +97,12 @@ docker compose up -d
 tailscale serve --bg 8787
 ```
 
-This runs two containers from one image: the server, and the coach with [prime-agent](#coach-harness) already installed in it. `tailscale serve` publishes the dashboard on your tailnet with HTTPS at `https://<server-name>.<your-tailnet>.ts.net`. Only your tailnet devices can reach it, and the container itself only listens on the server's loopback. Everything is stored in `./data`. After a `git pull`, run `docker compose up -d --build` to rebuild.
+This runs two containers built from the same Dockerfile: the server, and the coach with [prime-agent](#coach-harness) already installed in it. `tailscale serve` publishes the dashboard on your tailnet with HTTPS at `https://<server-name>.<your-tailnet>.ts.net`. Only your tailnet devices can reach it, and the container itself only listens on the server's loopback. Everything is stored in `./data`. After a `git pull`, run `docker compose up -d --build` to rebuild.
 
 Settings go in a `.env` file next to `docker-compose.yml`, all optional:
 
 - `TZ=Europe/Berlin`: your timezone, so "today" and session days line up. It defaults to UTC.
-- `PORT=8790`: the port on the server's loopback (default 8787; `tailscale serve` then needs the same one).
+- `PORT=8800`: the port on the server's loopback (default 8787; `tailscale serve` then needs the same one).
 - `PUID=1000` and `PGID=1000`: the user the containers run as (`id -u`, `id -g`), so `./data` stays yours. The containers start as root only to hand that user the folders Docker creates.
 - `ANTHROPIC_API_KEY=...`, or paste the key into Settings in the dashboard.
 - `GAMETRACKER_DEMO_IF_EMPTY=1`: show the demo's made-up data while `./data` holds no data of its own. To start tracking for real afterwards, stop the containers, delete `./data`, set it back to 0 (or remove it) and start them again: the server refuses to track on top of the demo's data.
@@ -113,7 +115,7 @@ Without Docker it's the same command as on the PC: `uvx --from git+https://githu
 uvx --from git+https://github.com/HuNtErJ1324/game-tracker gametracker agent --server https://homeserver.your-tailnet.ts.net --token <agent token>
 ```
 
-From a copy of the repository, `start.bat agent --server ... --token ...` does the same. The server URL and token are saved in the data folder, so after that `gametracker agent` (or `start.bat agent`) is enough. If the server is unreachable, the agent keeps sessions and stats in `agent_outbox.json` in its data folder and sends them once it reconnects.
+From a copy of the repository, `start.bat agent --server ... --token ...` does the same. The server URL and token are saved in the data folder, so after that the same command without `--server` and `--token` (or `start.bat agent`) is enough. If the server is unreachable, the agent keeps sessions and stats in `agent_outbox.json` in its data folder and sends them once it reconnects.
 
 ### Start with Windows
 
