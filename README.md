@@ -284,7 +284,12 @@ gametracker demo                the dashboard with made-up data (port 8788, thro
 gametracker valorant-patch [REPLAY] [--write]
                                 work out a new VALORANT patch's replay scramble (gaming PC)
 gametracker coach-runner        the prime-agent coach service (what the coach container runs)
-  --port N  --no-browser  --log FILE
+
+Options, before or after the command:
+  --port N         run, server, demo, coach-runner: the port to listen on
+  --host H         run, server, demo: the address to listen on (default 127.0.0.1)
+  --no-browser     run, server, demo: don't open the dashboard
+  --log FILE       any command: append its output to FILE instead of the console
 ```
 
 Run through uvx, each is `uvx --from git+https://github.com/HuNtErJ1324/game-tracker gametracker ...`; in a copy of the

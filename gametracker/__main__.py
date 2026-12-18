@@ -209,21 +209,27 @@ def _elsewhere_note(fn):
 
 
 def parser():
+    """The options shared by several commands work before the command or after it (`--no-browser run`, `run
+    --no-browser`). After it, they're the command's own options with no default of their own (SUPPRESS), so a command
+    that doesn't repeat one leaves the value given before it, or the main parser's default, in place."""
     p = argparse.ArgumentParser(prog="gametracker", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    log = argparse.ArgumentParser(add_help=False)
+    log.add_argument("--log", default=argparse.SUPPRESS, help="append output to this file instead of the console")
     sub = p.add_subparsers(dest="cmd")
     for name in ("run", "server", "demo"):
-        sp = sub.add_parser(name)
-        sp.add_argument("--host", default="127.0.0.1")
-        sp.add_argument("--port", type=int)
-        sp.add_argument("--no-browser", action="store_true")
-    ap = sub.add_parser("agent")
+        sp = sub.add_parser(name, parents=[log])
+        sp.add_argument("--host", default=argparse.SUPPRESS)
+        sp.add_argument("--port", type=int, default=argparse.SUPPRESS)
+        sp.add_argument("--no-browser", action="store_true", default=argparse.SUPPRESS)
+    ap = sub.add_parser("agent", parents=[log])
     ap.add_argument("--server", help="e.g. https://homeserver.your-tailnet.ts.net")
     ap.add_argument("--token")
-    sub.add_parser("scan")
-    sub.add_parser("token")
-    cr = sub.add_parser("coach-runner", help="prime-agent coach service (Docker)")
-    cr.add_argument("--port", type=int)
-    vp = sub.add_parser("valorant-patch", help="work out a new VALORANT patch's replay scramble from a saved replay")
+    sub.add_parser("scan", parents=[log])
+    sub.add_parser("token", parents=[log])
+    cr = sub.add_parser("coach-runner", parents=[log], help="prime-agent coach service (Docker)")
+    cr.add_argument("--port", type=int, default=argparse.SUPPRESS)
+    vp = sub.add_parser("valorant-patch", parents=[log],
+                        help="work out a new VALORANT patch's replay scramble from a saved replay")
     vp.add_argument("replay", nargs="?", help="a .vrf file or match id (default: the newest saved replay, if its "
                                               "patch isn't listed yet)")
     vp.add_argument("--write", action="store_true", help="add the result to movement.BUILDS")

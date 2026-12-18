@@ -137,6 +137,20 @@ def test_demo_refuses_someones_data(monkeypatch, tmp_path, files):
     assert all((folder / f).read_text() == "mine" for f in files)
 
 
+@pytest.mark.parametrize("argv", [["--port", "18799", "--no-browser", "--log", "{log}", "demo"],
+                                  ["demo", "--port", "18799", "--no-browser", "--log", "{log}"],
+                                  ["--log", "{log}", "demo", "--port", "18799", "--no-browser"]])
+def test_options_before_or_after_the_command(tmp_path, argv):
+    """--port, --no-browser and --log work on either side of the command (start-hidden.vbs puts them before it)."""
+    args = cli.parser().parse_args([a.format(log=tmp_path / "g.log") for a in argv])
+    assert (args.cmd, args.port, args.no_browser, args.log, args.host) == \
+        ("demo", 18799, True, str(tmp_path / "g.log"), "127.0.0.1")
+    args = cli.parser().parse_args(["run"])
+    assert (args.port, args.no_browser, args.log, args.host) == (None, False, None, "127.0.0.1")
+    assert cli.parser().parse_args(["--log", "x.log", "agent", "--token", "t"]).log == "x.log"
+    assert cli.parser().parse_args(["server", "--host", "0.0.0.0"]).host == "0.0.0.0"
+
+
 # Outside Windows there's no winreg, and agent, scan and run say why they can't run instead of failing to import it.
 CHILD = r"""
 import sys
