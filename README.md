@@ -19,6 +19,27 @@ A personal, self-hosted game tracker with a Claude coach. It:
 
 The tracker part is Windows only. The server and dashboard run anywhere Python does.
 
+## Get started
+
+One command each, with [uv](https://docs.astral.sh/uv/) (it fetches a Python that fits by itself):
+
+```bash
+# Try it on any computer: the dashboard with made-up data
+uvx --from git+https://github.com/HuNtErJ1324/game-tracker gametracker demo
+
+# Track your games: run it on your Windows gaming PC (server, tracker and coach, then the dashboard opens)
+uvx --from git+https://github.com/HuNtErJ1324/game-tracker gametracker
+
+# Or keep the dashboard and the coach on a home server (from a copy of this repository; see below)
+docker compose up -d
+```
+
+Install uv first if you don't have it. On Windows, in PowerShell: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`. On macOS and Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`.
+
+The `git+` address needs git. Without it, use the zip of the code instead: `uvx --from https://github.com/HuNtErJ1324/game-tracker/archive/refs/heads/main.zip gametracker`. Add `--refresh` after `uvx` to pick up a newer version.
+
+Nothing needs a key or an account until you use the Claude features (see [Quick start](#quick-start-everything-on-your-gaming-pc)). On a Mac or Linux machine, which can't track games, `gametracker` with no command opens the demo and says how to track from a Windows PC; once that machine holds a tracker's data (you ran `gametracker server` there), it starts the server instead.
+
 ## Screenshots
 
 All from the demo (made-up data, see below).
@@ -27,29 +48,33 @@ All from the demo (made-up data, see below).
 |---|---|
 | ![Overview: the last game played, recent games, the last 14 days and this week](docs/gametracker-overview.webp) | ![Library: every installed game across launchers](docs/gametracker-library.webp) |
 | ![VALORANT page: improvement tips, the coach, rank, agents, maps and recent matches](docs/gametracker-game.webp) | ![Improve page: focus habits and their trend per match](docs/gametracker-improve.webp) |
-| ![A VALORANT match: the round replay and every round](docs/gametracker-valorant-match.webp) | ![A League of Legends champion page: your builds next to OP.GG's](docs/gametracker-league-champion.webp) |
+| ![A VALORANT match: the round replay and every round](docs/gametracker-valorant-match.webp) | ![A League of Legends match: the map, what happened and each team's gold](docs/gametracker-league-match.webp) |
+| ![A Deadlock match: the replay, what happened and each team's souls](docs/gametracker-deadlock-match.webp) | ![A League of Legends champion page: your builds next to OP.GG's](docs/gametracker-league-champion.webp) |
 
 ## Try the demo
 
 ```bash
-pip install -r requirements.txt
-python -m gametracker demo
+uvx --from git+https://github.com/HuNtErJ1324/game-tracker gametracker demo
 ```
 
-This opens the dashboard at <http://localhost:8788> with a made-up library, five weeks of play sessions, and matches in VALORANT, CS2, League of Legends and Deadlock with their round and match replays, plus death reviews, improvement tips on the game pages, OP.GG-style advice on the League champion pages, and a few coach conversations on Claude and GPT models. Every name and number is invented, including the OP.GG figures; the CS2 replays are on a made-up map.
+This opens the dashboard at <http://localhost:8788> with a made-up library, five weeks of play sessions, and matches in VALORANT, CS2, League of Legends and Deadlock with their round and match replays, plus death reviews, improvement tips on the game pages, OP.GG-style advice on the League champion pages, and a few coach conversations on Claude and GPT models. Every name and number is invented, including the OP.GG figures; the CS2 replays are on a made-up map. Each page says it's the demo. `--port N` picks another port, `--no-browser` doesn't open one.
 
 The demo runs the server only. It doesn't scan your PC or start the tracker, and the server makes no internet requests: it refuses any connection that isn't to this machine. Your browser still loads cover art, icons and VALORANT minimaps from Steam's, Riot's, valorant-api.com's and deadlock-api.com's public image servers. Its data goes to a temp folder that's deleted when you stop it with Ctrl+C. Set `GAMETRACKER_DATA` to keep it somewhere else; the demo refuses a folder that already holds other data. API keys in your environment are ignored, so the coach says it isn't set up.
 
+From a copy of the repository, `uv run gametracker demo` (or `pip install -r requirements.txt`, then `python -m gametracker demo`) does the same.
+
 ## Quick start (everything on your gaming PC)
 
-1. Double-click **`start.bat`**. The first run sets up Python packages in `%LOCALAPPDATA%\GameTracker\venv` and then opens the dashboard at <http://localhost:8787>.
-2. Open **Settings** and fill in what you want to use:
-   - **Claude API key**: create one at <https://console.anthropic.com> (Settings > API keys). Paste it into the dashboard, not into a chat. You can also set the `ANTHROPIC_API_KEY` environment variable instead. If you don't have prime-agent (see [Coach harness](#coach-harness)), set **Settings > Coach > Harness** to **None**.
+1. Run `uvx --from git+https://github.com/HuNtErJ1324/game-tracker gametracker` (see [Get started](#get-started)). It starts the server, the tracker and the coach in one process and opens the dashboard at <http://localhost:8787>. The Overview lists what's left to set up until your first session is tracked. Or, from a copy of the repository, double-click **`start.bat`**: it runs through uv when uv is installed, and otherwise sets up its own Python packages in `%LOCALAPPDATA%\GameTracker\venv` with your Python 3.11 to 3.14.
+2. Open **Settings** and fill in what you want to use (all optional):
+   - **Claude API key** for the coach, improvement tips, death reviews and guide notes: create one at <https://console.anthropic.com> (Settings > API keys). Paste it into the dashboard, not into a chat. You can also set the `ANTHROPIC_API_KEY` environment variable instead. The coach runs through prime-agent when it's installed and asks the Claude API directly otherwise (see [Coach harness](#coach-harness)).
    - **Overwatch BattleTag** (`Name#1234`). In Overwatch, set Options > Social > Career Profile Visibility to **Public**.
-   - **YouTube API key** for the guides knowledge base (optional).
+   - **YouTube API key** for the guides knowledge base.
 3. Play something. The Overview page shows a live session timer, and stats sync on their own when you finish.
 
-Requires Python 3.10+ on Windows. The tracker reads the process list, launcher files and the game clients' local APIs. It never touches game memory or sends input to a game, so anti-cheat isn't involved.
+Requires Windows for the tracker, and Python 3.11 to 3.14 (uv fetches one). The tracker reads the process list, launcher files and the game clients' local APIs. It never touches game memory or sends input to a game, so anti-cheat isn't involved.
+
+**Data folder.** It's printed when the tracker starts. Run with uvx, it's `%LOCALAPPDATA%\GameTracker\data` on Windows, `~/Library/Application Support/GameTracker` on macOS and `~/.local/share/gametracker` on Linux (or `$XDG_DATA_HOME/gametracker`). Run from a copy of the repository (`start.bat`, `uv run`), it's `data\` next to the code, as it always was. `GAMETRACKER_DATA` overrides both.
 
 ## Run the server on a home server (Tailscale)
 
@@ -60,30 +85,39 @@ The tracker has two parts:
 | **agent** | your Windows gaming PC (it must) | scans launchers, watches processes, reads the Riot and League clients, Steam's local files, CS2's game state and demos, and (if they're on) your game inputs and NVIDIA App recordings, then reports to the server |
 | **server** | anywhere: the PC itself, or your home server | database, dashboard, Claude coach, death reviews, guides knowledge base |
 
-`start.bat` with no arguments runs both on the PC. To move the server to your home server:
+`gametracker` (or `start.bat`) with no command runs both on the PC. To move the server to your home server:
 
-**On the home server** (Docker):
+**On the home server** (Docker, from a copy of this repository):
 
 ```bash
-docker compose up -d --build
+git clone https://github.com/HuNtErJ1324/game-tracker && cd game-tracker
+docker compose up -d
 tailscale serve --bg 8787
 ```
 
-`tailscale serve` publishes the dashboard on your tailnet with HTTPS at `https://<server-name>.<your-tailnet>.ts.net`. Only your tailnet devices can reach it, and the container itself only listens on the server's loopback. Put your timezone in a `.env` file next to `docker-compose.yml` (for example `TZ=Europe/Berlin`), so "today" and session days line up. It defaults to UTC.
+This runs two containers from one image: the server, and the coach with [prime-agent](#coach-harness) already installed in it. `tailscale serve` publishes the dashboard on your tailnet with HTTPS at `https://<server-name>.<your-tailnet>.ts.net`. Only your tailnet devices can reach it, and the container itself only listens on the server's loopback. Everything is stored in `./data`. After a `git pull`, run `docker compose up -d --build` to rebuild.
 
-Without Docker it's the same Python package: `pip install -r requirements.txt`, then `python -m gametracker server` (it binds to 127.0.0.1 by default), then `tailscale serve --bg 8787`.
+Settings go in a `.env` file next to `docker-compose.yml`, all optional:
+
+- `TZ=Europe/Berlin`: your timezone, so "today" and session days line up. It defaults to UTC.
+- `PORT=8790`: the port on the server's loopback (default 8787; `tailscale serve` then needs the same one).
+- `PUID=1000` and `PGID=1000`: the user the containers run as (`id -u`, `id -g`), so `./data` stays yours. The containers start as root only to hand that user the folders Docker creates.
+- `ANTHROPIC_API_KEY=...`, or paste the key into Settings in the dashboard.
+- `GAMETRACKER_DEMO_IF_EMPTY=1`: show the demo's made-up data while `./data` holds no data of its own. To start tracking for real afterwards, stop the containers, delete `./data`, set it back to 0 (or remove it) and start them again: the server refuses to track on top of the demo's data.
+
+Without Docker it's the same command as on the PC: `uvx --from git+https://github.com/HuNtErJ1324/game-tracker gametracker server` (it binds to 127.0.0.1 by default), then `tailscale serve --bg 8787`.
 
 **On the gaming PC:** open the server's dashboard, go to Settings > *Run the server elsewhere* > **Show agent command**, and run what it shows:
 
 ```bat
-start.bat agent --server https://homeserver.your-tailnet.ts.net --token <agent token>
+uvx --from git+https://github.com/HuNtErJ1324/game-tracker gametracker agent --server https://homeserver.your-tailnet.ts.net --token <agent token>
 ```
 
-The server URL and token are saved, so after that `start.bat agent` is enough. If the server is unreachable, the agent keeps sessions and stats in `data\agent_outbox.json` and sends them once it reconnects.
+From a copy of the repository, `start.bat agent --server ... --token ...` does the same. The server URL and token are saved in the data folder, so after that `gametracker agent` (or `start.bat agent`) is enough. If the server is unreachable, the agent keeps sessions and stats in `agent_outbox.json` in its data folder and sends them once it reconnects.
 
 ### Start with Windows
 
-Press Win+R, type `shell:startup`, and put a shortcut there to:
+From a copy of the repository (`git clone`, or download and unpack the [zip](https://github.com/HuNtErJ1324/game-tracker/archive/refs/heads/main.zip)), press Win+R, type `shell:startup`, and put a shortcut there to:
 
 - `start-hidden.vbs` to run everything on this PC, or
 - `start-hidden.vbs agent` to run only the tracker, reporting to your home server.
@@ -118,12 +152,15 @@ Only the notes and links are kept, never the transcripts. You can also paste a v
 
 The coach answers on each game page, on each match page, and on the **Coach** page, which keeps every conversation (grouped by date, searchable, with rename and delete). Each game has a current conversation; **New conversation** starts another, and each match gets its own. A conversation about **All games** covers your whole library.
 
-By default the coach is a **prime-agent** running in its own Docker container (the `coach` service), using your Claude API key or your ChatGPT plan (see [Models](#models) below). It has continual learning and history:
+When it's there, the coach runs through **[prime-agent](https://github.com/PrimeIntellect-ai/prime-agent)**, Prime
+Intellect's agent harness, using your Claude API key or your ChatGPT plan (see [Models](#models) below): with Docker in
+its own container (the `coach` service), without Docker as a process the server starts. It has continual learning and
+history:
 
-- **Own home folder.** prime-agent keeps its sessions, harness memory and Python kernel in `data/coach-home`.
-  This is separate from any prime-agent setup on the host; your `~/.prime` is never mounted.
+- **Own home folder.** prime-agent keeps its sessions, harness memory and Python kernel in `coach-home` in the data
+  folder. This is separate from any prime-agent setup of your own; your `~/.prime` is never used.
 - **Full data.** Before every question the tracker writes a read-only snapshot of its database to
-  `data/snapshot/gametracker.db`. That shows up in the agent's workspace as `data/gametracker.db`, and the
+  `snapshot/gametracker.db` in the data folder. That shows up in the agent's workspace as `data/gametracker.db`, and the
   workspace `AGENTS.md` explains the schema, so the agent can query any match, round or session. It never sees
   `config.json`. The death frames are mounted read-only too.
 - **Tools.** It can search the web (when **Let the coach search the web** is on), read web pages, and save, fix or
@@ -137,22 +174,23 @@ By default the coach is a **prime-agent** running in its own Docker container (t
 - **Conversations.** Each conversation resumes the same prime-agent session. The agent's long-term memory of you
   carries over between conversations.
 
-Setup: point `PRIME_AGENT_DIR` at your prime-agent install in `.env` next to `docker-compose.yml`:
+Setup:
 
-```
-PRIME_AGENT_DIR=/home/<you>/.local/share/prime-agent
-```
+- **With Docker** there's nothing to do: the image installs prime-agent (MIT licensed) with Prime Intellect's own
+  installer, pinned to a release (0.10.8; `docker compose build --build-arg PRIME_AGENT_VERSION=x.y.z` for another).
+  The coach readies its Python kernel on its first question, which takes a minute and stays in `coach-home`.
+  `PRIME_AGENT_DIR` from earlier versions isn't used any more.
+- **Without Docker**, install prime-agent on the machine that runs the server:
+  `curl -fsSL https://app.primeintellect.ai/prime-agent/install.sh | sh` on Linux and macOS. The server finds it
+  through `PRIME_AGENT_BIN`, your `PATH` or `~/.local/bin`, and runs it as an ordinary process under your account,
+  with the coach's own home in the data folder. Use prime-agent 0.10.7 or later: older builds don't know that the
+  Claude 5 models can read images (the death frames) or what they cost.
 
-Use prime-agent 0.10.7 or later. Older builds (0.10.0 and before) don't know that the Claude 5 models can read images
-(the death frames) or what they cost. Update it on the host with `prime-agent update`; the container uses the new
-build from the next question on, with no restart.
-
-The program is mounted read-only. Without Docker the server runs prime-agent itself, from `PRIME_AGENT_BIN` or your `PATH`.
-
-prime-agent is the harness for every model, Claude and ChatGPT. **Settings > Coach > Harness > None** asks Claude models
-through the Claude API directly instead, and needs nothing but the API key. That mode has no memory between
-conversations and can't query the database (it gets the same summary of your data with each question), but it can use
-Claude's server-side web search. ChatGPT models always run through prime-agent.
+prime-agent is the harness for every model, Claude and ChatGPT. **Settings > Coach > Harness** is **Auto** by default:
+prime-agent when it's there, and otherwise the Claude API directly, which needs nothing but the API key; Settings shows
+which one Auto comes to. **prime-agent** or **None** fixes the choice. Without a harness, Claude models have no memory
+between conversations and can't query the database (they get the same summary of your data with each question), but
+they can use Claude's server-side web search. ChatGPT models always run through prime-agent.
 
 ### Models
 
@@ -165,12 +203,14 @@ questions (prime-agent carries the session over).
   show up once the coach is signed in: **Settings > Coach > Sign in with ChatGPT** opens OpenAI's sign-in page. It
   ends on a `localhost:1455` page that doesn't load (prime-agent's sign-in expects a browser on the same machine);
   paste that page's address back into Settings. The credential goes into the coach's own prime-agent home
-  (`data/coach-home/.prime/agent/auth.json`), separate from your Codex or host prime-agent sign-ins, and prime-agent
+  (`coach-home/.prime/agent/auth.json` in the data folder), separate from your Codex or host prime-agent sign-ins, and prime-agent
   keeps it fresh. The list of GPT models is whatever the installed prime-agent offers for the plan
-  (`prime-agent model list`), so `prime-agent update` brings new ones. A model OpenAI has released that prime-agent
+  (`prime-agent model list`), so a newer prime-agent brings new ones (`prime-agent update`, or with Docker
+  `docker compose build --build-arg PRIME_AGENT_VERSION=x.y.z`). A model OpenAI has released that prime-agent
   doesn't list yet can go in `NEW_GPT_MODELS` in `coach_runner.py` (GPT-6.3 Astra was the first): the coach adds it
   to `models.json` in its own home until prime-agent's model catalog has it. GPT models always run through prime-agent.
-  Signing in from a terminal works too: `docker compose exec coach /opt/prime-agent/bin/prime-agent`, then `/login`.
+  Signing in from a terminal works too: `docker compose exec -u 1000 -e HOME=/prime-home coach
+  /opt/prime-agent/bin/prime-agent` (with your `PUID` in place of 1000), then `/login`.
 
 Only the coach can use GPT models: improvement tips, death reviews and the guides knowledge base still run on Claude.
 
@@ -178,10 +218,10 @@ Only the coach can use GPT models: improvement tips, death reviews and the guide
 
 | Game | Source | Notes |
 |---|---|---|
-| VALORANT | The Riot Client on your PC (your own login), which reads Riot's match-history, MMR and name services; replays you saved in the game (`.vrf` files on your PC). Names of maps, agents and ranks from [valorant-api.com](https://valorant-api.com) | **Unofficial** endpoints the game client itself uses, so they can break after any patch. Syncs while the client or game is open (every 10 min while playing, and after each session). Riot keeps your last 25 matches in full. Movement inside a replay is unscrambled with per-patch constants: 13.10's as published by the open-source [vrfkit](https://github.com/yakisoba0728/vrfkit) project, 13.11's worked out from a 13.11 replay itself (they follow the same pattern as every patch vrfkit lists) and checked against Riot's own positions; `python -m gametracker valorant-patch` does the same for later patches. Riot's terms forbid reverse engineering, so this is a grey area. The tracker only reads the replay file on your own disk after the match, never the game or its memory. A new patch is skipped until its constants are added, and its saved replays are read again then. |
+| VALORANT | The Riot Client on your PC (your own login), which reads Riot's match-history, MMR and name services; replays you saved in the game (`.vrf` files on your PC). Names of maps, agents and ranks from [valorant-api.com](https://valorant-api.com) | **Unofficial** endpoints the game client itself uses, so they can break after any patch. Syncs while the client or game is open (every 10 min while playing, and after each session). Riot keeps your last 25 matches in full. Movement inside a replay is unscrambled with per-patch constants: 13.10's as published by the open-source [vrfkit](https://github.com/yakisoba0728/vrfkit) project, 13.11's worked out from a 13.11 replay itself (they follow the same pattern as every patch vrfkit lists) and checked against Riot's own positions; `gametracker valorant-patch` does the same for later patches. Riot's terms forbid reverse engineering, so this is a grey area. The tracker only reads the replay file on your own disk after the match, never the game or its memory. A new patch is skipped until its constants are added, and its saved replays are read again then. |
 | Counter-Strike 2 | Valve's Game State Integration (a config file the tracker adds to the game), Steam's local stats cache, and demos you downloaded in the game, read with [demoparser2](https://github.com/LaihoE/demoparser) | The agent writes the GSI config file into CS2's `cfg` folder once (CS2 reads it at launch) and listens on 127.0.0.1. Live tracking has no positions: the game only shares those with spectators. A demo has them for everyone, so only matches whose demo you downloaded get a round replay. Radar images and map coordinates come from [awpy-data](https://github.com/pnxenopoulos/awpy-data). |
 | League of Legends | The League client on your PC (its local API, your own login; **unofficial**, so it can change with patches): profile, ranks, mastery, match history and each match's timeline; the game's Live Client Data API while you play; names and icons from Riot's [Data Dragon](https://developer.riotgames.com/docs/lol#data-dragon) and rank crests from [CommunityDragon](https://www.communitydragon.org) | Needs the League client open to sync (a couple of minutes after each match, and while you play). The client only keeps your last 20 or so matches, so play with the tracker running or sync before they drop off. Its timelines have no purchases, skill points or wards, so skill order comes from the live log the tracker keeps while you play, and purchases from that log or from the match's replay. Replays (`.rofl`) are read from the client's replay folder; their game data is scrambled differently every patch, so the tracker reads each packet's time, type and sender plus the stats block at the end, and keeps a level or death-timer reading only when it agrees with Riot's timeline. Movement is the one kind of packet it unscrambles: the packet type, a byte shift and the byte order are worked out from each replay itself (16.23's are known), and the result is kept only when every champion's decoded position agrees with Riot's own minute-by-minute positions (on 16.23, a median of 2 to 5 map units off, on a map about 15,000 wide). Which units are minions or monsters, and when each dies, comes from three more packet types whose contents stay scrambled: only their time and the unit they name are read. Those are kept only when the monster deaths line up with the dragon, Baron, Herald and grub kills in Riot's timeline (all of them in every replay tested). Purchases come from two more packet types (an item put into a slot, a slot emptied) whose item number and slot are unscrambled with constants worked out on 16.23 against the item lists the game's own Live Client Data API reported, every second, while a replay of the same match played. They're kept only when the inventories rebuilt from them hold the players' final items from the replay's stats block (93-100% of them in every replay tested). Riot's terms forbid reverse engineering, so this is a grey area. The tracker only reads the replay file on your own disk after the match, never the game or its memory. A patch that scrambles movement differently is left without it. Watching a replay or spectating also starts the game; the tracker tells those apart by the game's command line and doesn't count them as play. TFT isn't tracked. |
-| OP.GG (League advice; VALORANT meta for the coach) | [OP.GG](https://op.gg)'s public MCP server (`https://mcp-api.op.gg/mcp`, the interface OP.GG publishes for apps and AI assistants), asked by the server | Two tools: its champion analysis (the champion in a role over Emerald+ ranked games on the current patch, with its pick for each part of the build) and its lane matchup guide (a tip and lane advantage for one matchup, and the champion's record against its 20 most common opponents). The matchup guide's own item and rune lists change with the opponent asked about and don't state their sample, so they aren't used. Answers are cached for 12 hours in `data/cache/opgg`. If OP.GG can't be reached, an older copy is used or the advice is left out; nothing else waits on it. The coach also asks it for VALORANT agent statistics and team compositions (competitive, current patch, all ranks together) when a question needs them. |
+| OP.GG (League advice; VALORANT meta for the coach) | [OP.GG](https://op.gg)'s public MCP server (`https://mcp-api.op.gg/mcp`, the interface OP.GG publishes for apps and AI assistants), asked by the server | Two tools: its champion analysis (the champion in a role over Emerald+ ranked games on the current patch, with its pick for each part of the build) and its lane matchup guide (a tip and lane advantage for one matchup, and the champion's record against its 20 most common opponents). The matchup guide's own item and rune lists change with the opponent asked about and don't state their sample, so they aren't used. Answers are cached for 12 hours in `cache/opgg` in the data folder. If OP.GG can't be reached, an older copy is used or the advice is left out; nothing else waits on it. The coach also asks it for VALORANT agent statistics and team compositions (competitive, current patch, all ranks together) when a question needs them. |
 | Overwatch | [OverFast API](https://overfast-api.tekrop.fr), a community API over Blizzard's public career profiles | Profile must be public. Blizzard updates profiles with a delay, so session breakdowns can take ~30 min to show up. |
 | Deadlock | [deadlock-api.com](https://deadlock-api.com), a community service that stores Valve's post-match records; Steam's HTTP cache on your PC for the ids of matches you opened in the game; replay files from Valve's replay servers | Deadlock has no match history on disk and no local API. deadlock-api only lists matches it has collected, so a new account's matches may not appear until you open them in the game once (Profile > Match History). Replays are a few hundred MB each: downloaded, read with [boon](https://github.com/pnxenopoulos/boon) and deleted. |
 | Steam games | Steam's local achievement cache (`appcache/stats`), plus global unlock rates from the Steam Web API (no key needed) | A Steam Web API key is optional. It's only used when a game has no local cache. |
@@ -189,7 +229,7 @@ Only the coach can use GPT models: improvement tips, death reviews and the guide
 
 ## Privacy
 
-Everything is stored in `data/` next to the code (or in `GAMETRACKER_DATA`): the SQLite database, `config.json` (which includes any keys you enter), the coach's folders and, on the gaming PC, the agent's own files.
+Everything is stored in the [data folder](#quick-start-everything-on-your-gaming-pc) (`data/` next to the code in a copy of the repository or with Docker, a folder of your own with uvx, or `GAMETRACKER_DATA`): the SQLite database, `config.json` (which includes any keys you enter), the coach's folders and, on the gaming PC, the agent's own files.
 
 ### Key presses and mouse
 
@@ -202,11 +242,11 @@ While **Read my movement and shooting** is on (Settings > Improvement reviews; i
 
 Each entry has a millisecond timestamp. No other key is recorded, so nothing you type can be read back, and nothing at all is recorded while another window is in front. It uses Windows Raw Input in passive mode on an invisible window: nothing is hooked or injected, and no input is ever sent anywhere.
 
-The logs stay on the gaming PC, in `data\inputs\` (one file per hour), and are deleted after 14 days. They never leave the PC. Only small summaries go with each VALORANT match to the server: the clock offset, counts of how you opened fights, whether you fired and moved before each death, and your ability cast times per round. Those summaries reach Claude in death reviews and coach answers. Turn the setting off and nothing is recorded.
+The logs stay on the gaming PC, in `inputs\` in its data folder (one file per hour), and are deleted after 14 days. They never leave the PC. Only small summaries go with each VALORANT match to the server: the clock offset, counts of how you opened fights, whether you fired and moved before each death, and your ability cast times per round. Those summaries reach Claude in death reviews and coach answers. Turn the setting off and nothing is recorded.
 
 ### Video
 
-Video evidence is off until you turn it on. Then the NVIDIA App records VALORANT matches and saves CS2 Instant Replays into its own video folder. The PC cuts six frames per death (plus the combat report in VALORANT) and deletes the video (and any recording no match claims within 12 hours). Only the frames go to the server, which keeps them in `data/frames` for 120 days.
+Video evidence is off until you turn it on. Then the NVIDIA App records VALORANT matches and saves CS2 Instant Replays into its own video folder. The PC cuts six frames per death (plus the combat report in VALORANT) and deletes the video (and any recording no match claims within 12 hours). Only the frames go to the server, which keeps them in `frames` in its data folder for 120 days.
 
 ### What leaves your machines
 
@@ -230,28 +270,35 @@ The agent talks to the server with a shared token. Dashboard write requests need
 ## Command line
 
 ```text
-python -m gametracker                     server + agent on this PC (what start.bat runs)
-python -m gametracker server [--host H]   server only
-python -m gametracker agent --server URL --token T
-python -m gametracker scan                list detected games
-python -m gametracker token               print the agent token
-python -m gametracker demo                the dashboard with made-up data (port 8788, throwaway folder)
-python -m gametracker valorant-patch [REPLAY] [--write]
-                                          work out a new VALORANT patch's replay scramble (gaming PC)
-python -m gametracker coach-runner        the prime-agent coach service (what the coach container runs)
+gametracker                     Windows: server + tracker + coach on this PC (what start.bat runs)
+                                elsewhere: the demo until there's data, then the server
+gametracker server [--host H]   server only
+gametracker agent --server URL --token T
+                                the tracker, reporting to a server elsewhere (Windows)
+gametracker scan                list detected games (Windows)
+gametracker token               print the agent token
+gametracker demo                the dashboard with made-up data (port 8788, throwaway folder)
+gametracker valorant-patch [REPLAY] [--write]
+                                work out a new VALORANT patch's replay scramble (gaming PC)
+gametracker coach-runner        the prime-agent coach service (what the coach container runs)
   --port N  --no-browser  --log FILE
 ```
 
-`GAMETRACKER_DATA` overrides the data folder.
+Run through uvx, each is `uvx --from git+https://github.com/HuNtErJ1324/game-tracker gametracker ...`; in a copy of the
+repository, `uv run gametracker ...`, `start.bat ...` or `python -m gametracker ...`.
 
-After a VALORANT patch, saved replays from it keep the estimated movement until its scramble is known. Download one of its replays in the game, then run `python -m gametracker valorant-patch --write` in the tracker's Python (`%LOCALAPPDATA%\GameTracker\venv`). It takes the newest saved replay (or the one you name), works out the constants from that file alone in two to five minutes at low priority, checks them by decoding the whole replay (and against Riot's positions when the agent still has that match's details, i.e. it was your latest match), and adds them to `movement.py`. Commit, deploy and restart the agent, and that patch's saved replays are read again on the next sync. Given a replay from a patch already listed, it checks the listed constants instead.
+`GAMETRACKER_DATA` overrides the data folder. `GAMETRACKER_DEMO_IF_EMPTY=1` makes `server` start the demo while the data
+folder is empty (Docker uses it to show something on a new install, see above).
+
+After a VALORANT patch, saved replays from it keep the estimated movement until its scramble is known. Download one of its replays in the game, then run `uv run gametracker valorant-patch --write` (or `start.bat valorant-patch --write`) in a copy of the repository on the gaming PC. It takes the newest saved replay (or the one you name), works out the constants from that file alone in two to five minutes at low priority, checks them by decoding the whole replay (and against Riot's positions when the agent still has that match's details, i.e. it was your latest match), and adds them to `movement.py`. Commit, deploy and restart the agent, and that patch's saved replays are read again on the next sync. Given a replay from a patch already listed, it checks the listed constants instead.
 
 ## Layout
 
 ```text
 gametracker/
-  __main__.py       command line
-  config.py         settings in data/config.json (keys can come from the environment)
+  __main__.py       command line (the `gametracker` command)
+  datadir.py        where the data folder is
+  config.py         settings in config.json in the data folder (keys can come from the environment)
   games/            one plugin per game; the rest of the tracker only knows the interface
     base.py           the GamePlugin interface (and the sink plugins write to)
     providers/        what one launcher's games share: riot.py (RiotGame), steam.py (SteamGame)
@@ -281,19 +328,21 @@ gametracker/
   web/              dashboard (vanilla HTML/CSS/JS, no build step)
     js/               one script per page or area
     games/            each game's match page
-tests/              the demo smoke test, and tests of the offline switch and the coach's own prime-agent home
+tests/              the demo smoke test, the command line, the coach harness, the offline switch and the coach's own prime-agent home
 docs/               screenshots
-Dockerfile, docker-compose.yml   server and coach containers
+pyproject.toml      the package (what uvx installs); requirements.txt has the same dependencies
+Dockerfile, docker-compose.yml, docker/   server and coach containers (docker/entrypoint.sh drops root)
 start.bat, start-hidden.vbs      Windows launchers
+.github/workflows/  the tests on Linux and Windows
 ```
 
 ## Tests
 
 ```bash
-uv run --no-project --with-requirements requirements.txt --with pytest pytest tests
+uv run pytest
 ```
 
-(or `pip install pytest` and `python -m pytest tests`). The smoke test starts the demo on a free port (set `GAMETRACKER_TEST_PORT` to choose it), with no API keys and no internet, and opens every page and API the dashboard uses (every game, every match including the VALORANT, CS2, League and Deadlock replays, details, tips, the improve and guides pages, settings and the coach); any server error fails it. Two more check that the demo's offline switch stops every outbound connection, and that without Docker the coach keeps prime-agent's files in its own home, never in yours.
+(or `pip install -r requirements.txt pytest` and `python -m pytest`). GitHub Actions runs them on Linux and Windows with Python 3.11 and 3.14. The smoke test starts the demo on a free port (set `GAMETRACKER_TEST_PORT` to choose it), with no API keys and no internet, and opens every page and API the dashboard uses (every game, every match including the VALORANT, CS2, League and Deadlock replays, details, tips, the improve and guides pages, settings and the coach); any server error fails it. The others check what `gametracker` starts on each system and where it keeps its data, which harness the coach picks, that the demo's offline switch stops every outbound connection, and that without Docker the coach keeps prime-agent's files in its own home, never in yours.
 
 ## Adding a game
 
