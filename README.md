@@ -291,7 +291,8 @@ Run through uvx, each is `uvx --from git+https://github.com/HuNtErJ1324/game-tra
 repository, `uv run gametracker ...`, `start.bat ...` or `python -m gametracker ...`.
 
 `GAMETRACKER_DATA` overrides the data folder. `GAMETRACKER_DEMO_IF_EMPTY=1` makes `server` start the demo while the data
-folder is empty (Docker uses it to show something on a new install, see above).
+folder holds no data of its own; the coach container's `coach-home` and `coach-workspace` don't count (Docker uses it
+to show something on a new install, see above).
 
 After a VALORANT patch, saved replays from it keep the estimated movement until its scramble is known. Download one of its replays in the game, then run `uv run gametracker valorant-patch --write` (or `start.bat valorant-patch --write`) in a copy of the repository on the gaming PC. It takes the newest saved replay (or the one you name), works out the constants from that file alone in two to five minutes at low priority, checks them by decoding the whole replay (and against Riot's positions when the agent still has that match's details, i.e. it was your latest match), and adds them to `movement.py`. Commit, deploy and restart the agent, and that patch's saved replays are read again on the next sync. Given a replay from a patch already listed, it checks the listed constants instead.
 

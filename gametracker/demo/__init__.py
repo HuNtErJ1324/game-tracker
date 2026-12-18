@@ -3,8 +3,9 @@
     gametracker demo
 
 The data goes to a new temp folder (deleted when the demo stops), or to GAMETRACKER_DATA when that is set and is
-empty or an earlier demo's folder (folders holding only empty folders count as empty, for a Docker volume the
-coach's mounts made); any other folder is refused, so a real library is never touched. Only the server
+empty or an earlier demo's folder (empty folders, and the coach container's own home and workspace, don't count:
+with Docker they're there from the start, see datadir.demo_may_fill); any other folder is refused, so a real library
+is never touched. Starting over in an earlier demo's folder leaves the coach's folders alone. Only the server
 runs: no agent, no scan of this PC, and nothing in the server process can reach the internet (net.go_offline). The
 browser still loads cover art, icons and VALORANT minimaps from the stores', Riot's, Blizzard's, valorant-api.com's
 and deadlock-api.com's public image servers. Every playtime, match, player name, review, tip and coach answer is
@@ -87,13 +88,14 @@ def prepare():
     if os.path.exists(os.path.join(want, MARKER)):  # an earlier demo: start over with fresh dates
         for name in os.listdir(want):  # the folder's contents, not the folder: it may be a Docker volume
             path = os.path.join(want, name)
+            if name in datadir.COACH_MOUNTS:
+                continue  # the coach container's mounts: removing one would leave the running coach without it
             if os.path.isdir(path) and not os.path.islink(path):
-                if os.listdir(path):  # empty ones may be the coach's mounts: they stay
+                if os.listdir(path):  # empty ones may be Docker's: they stay
                     shutil.rmtree(path, ignore_errors=True)
             else:
                 os.remove(path)
-    elif any(not os.path.isdir(os.path.join(want, n)) or os.listdir(os.path.join(want, n)) for n in os.listdir(want)):
-        # Anything but empty folders (which Docker makes for the coach's mounts) is someone's data.
+    elif not datadir.demo_may_fill(want):
         sys.exit(f"GAMETRACKER_DATA is {want}, which holds data that isn't from the demo. The demo won't touch it: "
                  "unset GAMETRACKER_DATA, or point it at a new folder.")
     return want, True

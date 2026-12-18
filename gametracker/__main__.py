@@ -106,10 +106,13 @@ def cmd_all(args):
 
 def cmd_server(args):
     from . import datadir
-    if os.environ.get("GAMETRACKER_DEMO_IF_EMPTY") == "1" and not datadir.has_data(datadir.find()):
-        print("GAMETRACKER_DEMO_IF_EMPTY is set and there's no data yet: starting the demo.")
-        args.no_browser = True
-        return cmd_demo(args)
+    if os.environ.get("GAMETRACKER_DEMO_IF_EMPTY") == "1":
+        folder = datadir.find()
+        if datadir.demo_may_fill(folder):  # the demo's own test: if it would refuse, Docker would restart it forever
+            print("GAMETRACKER_DEMO_IF_EMPTY is set and there's no data yet: starting the demo.")
+            args.no_browser = True
+            return cmd_demo(args)
+        print(f"GAMETRACKER_DEMO_IF_EMPTY is set, but {folder} already holds data: starting the server.")
     from . import config, server
     _data_folder()
     port = args.port or int(config.get("web_port") or 8787)

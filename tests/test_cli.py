@@ -68,15 +68,73 @@ def test_commands(monkeypatch, stubs, tmp_path, argv, called):
     assert stubs == [called]
 
 
+def _coach_container(folder):
+    """./data as `docker compose up -d` leaves it a moment after the start, before the server writes anything:
+    Docker made the coach's mount folders, and the coach filled its home and workspace."""
+    for d in datadir.COACH_MOUNTS:
+        os.makedirs(folder / d, exist_ok=True)
+    os.makedirs(folder / "coach-home" / ".prime" / "agent", exist_ok=True)
+    (folder / "coach-home" / ".prime" / "agent" / "models.json").write_text("{}")
+    (folder / "coach-workspace" / "AGENTS.md").write_text("# coach")
+    os.makedirs(folder / "coach-workspace" / "outbox", exist_ok=True)
+
+
 def test_demo_if_empty(monkeypatch, stubs, tmp_path):
-    """The Docker image's switch: `server` shows the demo while the data folder is empty (Docker's empty mount
-    folders included)."""
+    """The Docker image's switch: `server` shows the demo while the data folder is empty, even once the coach
+    container (started at the same time) has filled its own folders."""
     _data(monkeypatch, tmp_path / "data")
-    os.makedirs(tmp_path / "data" / "coach-home")
+    _coach_container(tmp_path / "data")
     monkeypatch.setenv("GAMETRACKER_DEMO_IF_EMPTY", "1")
     args = cli.parser().parse_args(["server", "--host", "0.0.0.0", "--port", "18799"])
     SERVER(args)
     assert stubs == ["cmd_demo"] and args.no_browser
+
+
+def test_demo_if_empty_with_data_is_the_server(monkeypatch, tmp_path, capsys):
+    """When the data folder holds anything the demo wouldn't fill, `server` starts the server (rather than a demo
+    that refuses, which Docker would restart forever)."""
+    _data(monkeypatch, tmp_path / "data", "notes.txt")
+    monkeypatch.setenv("GAMETRACKER_DEMO_IF_EMPTY", "1")
+    monkeypatch.setattr(cli, "cmd_demo", lambda args: pytest.fail("started the demo"))
+    monkeypatch.setattr(cli, "_data_folder", lambda: (_ for _ in ()).throw(SystemExit("stopped before serving")))
+    with pytest.raises(SystemExit, match="stopped before serving"):
+        SERVER(cli.parser().parse_args(["server", "--port", "18799"]))
+    assert "already holds data: starting the server" in capsys.readouterr().out
+
+
+def test_demo_folder_with_the_coach_containers_folders(monkeypatch, tmp_path):
+    """Docker's ./data for the demo: the coach's folders don't make it someone's data, and starting the demo over
+    (a container restart) clears the demo's own files but leaves the coach's folders, its running mounts, alone."""
+    from gametracker import demo
+    folder = tmp_path / "data"
+    _data(monkeypatch, folder)
+    _coach_container(folder)
+    assert datadir.demo_may_fill(str(folder))
+    assert demo.prepare() == (str(folder), True)
+    (folder / datadir.DEMO_MARKER).write_text("")  # what the demo then writes
+    (folder / "gametracker.db").write_text("")
+    os.makedirs(folder / "cache" / "x")
+    assert demo.prepare() == (str(folder), True)  # restarted
+    assert sorted(os.listdir(folder)) == sorted(datadir.COACH_MOUNTS)
+    assert (folder / "coach-home" / ".prime" / "agent" / "models.json").exists()
+    assert (folder / "coach-workspace" / "AGENTS.md").exists()
+
+
+@pytest.mark.parametrize("files", [["gametracker.db"], ["notes.txt"], ["frames/val_1/r0_0.jpg"], ["cache/x.json"],
+                                   ["snapshot/gametracker.db"]])
+def test_demo_refuses_someones_data(monkeypatch, tmp_path, files):
+    """Anything else in GAMETRACKER_DATA is someone's data, coach folders or not: the demo leaves it alone."""
+    from gametracker import demo
+    folder = tmp_path / "data"
+    _data(monkeypatch, folder)
+    _coach_container(folder)
+    for f in files:
+        os.makedirs(os.path.dirname(folder / f), exist_ok=True)
+        (folder / f).write_text("mine")
+    assert not datadir.demo_may_fill(str(folder))
+    with pytest.raises(SystemExit, match="holds data that isn't from the demo"):
+        demo.prepare()
+    assert all((folder / f).read_text() == "mine" for f in files)
 
 
 # Outside Windows there's no winreg, and agent, scan and run say why they can't run instead of failing to import it.
