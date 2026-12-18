@@ -334,7 +334,9 @@ def _demo_match(start):
     m = {"v": MATCH_VERSION, "source": "demo", "demo": f"match730_{R.getrandbits(40):012d}.dem",
          "shots": dict(shots_sum, bursts=shots_sum["engagements"], source="demo") if shots_sum["engagements"] else None,
          "start": start, "start_exact": True, "length_sec": length, "map": MAP_NAME, "map_raw": MAP_RAW,
-         "map_icon": f"/radar/{MAP_RAW}.png", "map_icon_lower": None, "queue": "Competitive / Premier",
+         # Premier, not the "Competitive / Premier" a demo file says: these were played while the tracker ran, and a
+         # demo that replaces a live-tracked match takes its queue (games/cs2/matches.py), so they list with the rest.
+         "map_icon": f"/radar/{MAP_RAW}.png", "map_icon_lower": None, "queue": "Premier",
          "rounds_won": w, "rounds_lost": l, "won": None if w == l else w > l, "kills": you["kills"],
          "deaths": you["deaths"], "assists": you["assists"], "mvps": you["mvps"], "score": you["score"],
          "adr": you["adr"], "hs_pct": you["hs_pct"], "rounds": rounds, "scoreboard": board}

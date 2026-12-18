@@ -239,6 +239,13 @@ def test_game_pages(crawled):
     assert not [n for n in notes if n.startswith("Couldn't build panel")], notes
 
 
+def test_cs2_opens_on_a_mode_with_round_replays(crawled):
+    """The mode the CS2 page opens on lists the matches read from demo files, which have the round replays."""
+    links = set()
+    _hrefs(crawled["/api/games/steam%3A730"][1]["panels"], links)
+    assert any(rest.startswith("cs2demo") for kind, rest in links if kind == "match"), links
+
+
 def test_league_champion_page_has_opgg(crawled):
     pages = [d for p, (s, d) in crawled.items() if "/detail/" in p and p.startswith("/api/games/riot%3Aleague") and s == 200]
     assert pages
