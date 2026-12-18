@@ -20,7 +20,8 @@ RUN curl -fsSL https://app.primeintellect.ai/prime-agent/install.sh -o /tmp/prim
     && rm -rf /tmp/prime-agent-install.sh /tmp/prime-agent-build
 
 COPY docker/entrypoint.sh /usr/local/bin/gametracker-entrypoint
-RUN chmod 0755 /usr/local/bin/gametracker-entrypoint
+COPY docker/gametracker.sh /usr/local/bin/gametracker
+RUN chmod 0755 /usr/local/bin/gametracker-entrypoint /usr/local/bin/gametracker
 COPY gametracker ./gametracker
 ENV GAMETRACKER_DATA=/data PYTHONUNBUFFERED=1
 VOLUME /data

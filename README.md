@@ -332,7 +332,7 @@ gametracker/
 tests/              the demo smoke test, the command line, the coach harness, the offline switch and the coach's own prime-agent home
 docs/               screenshots
 pyproject.toml      the package (what uvx installs); requirements.txt has the same dependencies
-Dockerfile, docker-compose.yml, docker/   server and coach containers (docker/entrypoint.sh drops root)
+Dockerfile, docker-compose.yml, docker/   server and coach containers (docker/ has the entrypoint, which drops root, and the `gametracker` command in them)
 start.bat, start-hidden.vbs      Windows launchers
 .github/workflows/  the tests on Linux and Windows
 ```

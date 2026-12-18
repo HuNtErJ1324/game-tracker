@@ -90,8 +90,9 @@ def cmd_server(args):
     port = args.port or int(config.get("web_port") or 8787)
     httpd = server.serve(args.host, port)
     print(f"Game Tracker server on http://{args.host}:{port}  (Ctrl+C to stop)")
-    print("Agent token: see Settings in the dashboard, or run `gametracker token`.")
     in_container = os.path.exists("/.dockerenv")  # Docker maps the port; the bind address is the compose file's call
+    token = "docker compose exec gametracker gametracker token" if in_container else "gametracker token"
+    print(f"Agent token: see Settings in the dashboard, or run `{token}`.")
     if args.host in ("0.0.0.0", "::") and not in_container:
         print("Note: listening on all interfaces. Prefer --host 127.0.0.1 behind `tailscale serve`, "
               "or bind to this machine's Tailscale IP.")
