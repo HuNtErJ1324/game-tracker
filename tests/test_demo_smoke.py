@@ -234,9 +234,11 @@ def test_game_pages(crawled):
     for page in (val, er):
         assert page["tips"]["tips"] and page["tips"]["headline"], page["game"]["name"]
     keys = {p["key"] for page in pages.values() for p in page["panels"]}
-    assert {"valorant", "cs2", "league", "deadlock"} <= keys, keys
+    assert {"valorant", "cs2", "league", "deadlock", "overwatch"} <= keys, keys
     notes = [n for page in pages.values() for p in page["panels"] for n in p.get("notes") or []]
     assert not [n for n in notes if n.startswith("Couldn't build panel")], notes
+    assert all(page["game"]["art"]["cover"] for page in pages.values()), \
+        [page["game"]["name"] for page in pages.values() if not page["game"]["art"]["cover"]]
 
 
 def test_cs2_opens_on_a_mode_with_round_replays(crawled):
@@ -244,6 +246,19 @@ def test_cs2_opens_on_a_mode_with_round_replays(crawled):
     links = set()
     _hrefs(crawled["/api/games/steam%3A730"][1]["panels"], links)
     assert any(rest.startswith("cs2demo") for kind, rest in links if kind == "match"), links
+
+
+def test_overwatch_career(crawled):
+    """Overwatch: role ranks with their history, a row per session, and hero pages with their own sessions."""
+    page = crawled["/api/games/battlenet%3AOverwatch"][1]
+    career = next(p for p in page["panels"] if p["title"] == "Overwatch career")
+    assert [t["label"] for t in career["tiles"][:3]] == ["Tank rank", "Damage rank", "Support rank"], career["tiles"]
+    assert any(len(s["points"]) >= 2 for s in career["timeline"]["series"]), career.get("timeline")
+    sessions = next(p for p in page["panels"] if p["title"].startswith("Overwatch sessions"))
+    assert sessions["tables"][0]["rows"], sessions
+    heroes = [d for p, (s, d) in crawled.items() if p.startswith("/api/games/battlenet%3AOverwatch/detail/")]
+    assert heroes and all(d["icon"] for d in heroes), [d.get("title") for d in heroes]
+    assert any(p["tables"][0]["rows"] for d in heroes for p in d["panels"] if p["title"].startswith("Each time"))
 
 
 def test_league_champion_page_has_opgg(crawled):

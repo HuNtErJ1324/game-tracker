@@ -6,9 +6,9 @@ The data goes to a new temp folder (deleted when the demo stops), or to GAMETRAC
 empty or an earlier demo's folder (folders holding only empty folders count as empty, for a Docker volume the
 coach's mounts made); any other folder is refused, so a real library is never touched. Only the server
 runs: no agent, no scan of this PC, and nothing in the server process can reach the internet (net.go_offline). The
-browser still loads cover art, icons and VALORANT minimaps from Steam's, Riot's, valorant-api.com's and
-deadlock-api.com's public image servers. Every playtime, match, player name, review, tip and coach answer is invented.
-API keys in the environment are ignored, so the coach and tips say they aren't set up.
+browser still loads cover art, icons and VALORANT minimaps from the stores', Riot's, Blizzard's, valorant-api.com's
+and deadlock-api.com's public image servers. Every playtime, match, player name, review, tip and coach answer is
+invented. API keys in the environment are ignored, so the coach and tips say they aren't set up.
 
 Everything is written through db.py (and improve.py's and tips.py's tables), and League and Deadlock matches go
 through their plugins' own summarizers, so the demo stays in step with the real schema.
@@ -18,6 +18,7 @@ through their plugins' own summarizers, so the demo stays in step with the real 
     cs2.py       Game State Integration matches, demo-file matches with round replays, a made-up map's radar
     league.py    matches (champion, items, runes, timeline, replay), rank, mastery, OP.GG-style builds
     deadlock.py  matches with their replay, rank
+    overwatch.py a career profile synced around each session: role ranks, heroes, rank history
     coach.py     the improvement loop, death reviews, coach conversations and tips
 """
 import os
@@ -52,7 +53,18 @@ LIBRARY = [
     ("steam:431960", "steam", "Wallpaper Engine", STEAM + r"\wallpaper_engine", 1900, 1),  # a tool: hidden
     ("epic:Sugar", "epic", "Rocket League", r"C:\Program Files\Epic Games\rocketleague", 0, None),
     ("battlenet:Diablo IV", "battlenet", "Diablo IV", r"C:\Program Files (x86)\Diablo IV", 0, None),
+    ("battlenet:Overwatch", "battlenet", "Overwatch", r"C:\Program Files (x86)\Overwatch", 0, None),
 ]
+# Art for the games that aren't Steam games, as art.py finds it: the Microsoft Store's (cover, hero), or Steam's for
+# a game that's sold there too.
+MS_ART = "https://store-images.s-microsoft.com/image/apps.{}?w={}"
+MS_IMAGES = {
+    VAL: ("43432.13898029070941789.b9070612-bb75-4081-8f05-4acaf8e47425.19aed1bf-e497-497c-8140-1e0c100cba49",
+          "1314.13898029070941789.b9070612-bb75-4081-8f05-4acaf8e47425.ab63f426-7ad3-49f1-9eb8-f77b215a3e8e"),
+    LOL: ("18996.14127010465288187.f9de4a96-0ee4-4da3-bf66-d4132b38c599.caf661a7-e0b3-492d-b91b-63627e47283e",
+          "36727.14127010465288187.f9de4a96-0ee4-4da3-bf66-d4132b38c599.3a295a7f-8111-4af1-a656-6e38b7195edc"),
+}
+ON_STEAM_TOO = {"battlenet:Diablo IV": 2344520, "battlenet:Overwatch": 2357570, "epic:Sugar": 252950}
 # What the made-up player has been into lately: game id -> (played from, to days ago, sessions a week, usual minutes)
 ROTATION = {
     VAL: (1, 34, 3.4, 150), ER: (2, 34, 1.6, 115), "steam:1145350": (1, 12, 3.0, 55),
@@ -127,7 +139,7 @@ def cleanup(folder, keep):
 def seed():
     """Fill the database. Returns when the made-up gaming PC was last seen."""
     from .. import db
-    from . import coach, cs2, deadlock, league, valorant
+    from . import coach, cs2, deadlock, league, overwatch, valorant
     now = time.time()
     sessions = _sessions(now)
     val_matches, val_tracks, tier, rr = valorant.matches(sessions)
@@ -140,6 +152,7 @@ def seed():
               [*({"id": f"val:{m['match_id']}", "game_id": VAL, "ts": m["start"], "data": m} for m in val_matches),
                *(m for ms, _ in others for m in ms)])
     coach.seed(val_matches, sessions, now)
+    overwatch.seed(sessions, now)  # last, and with its own random source: it fits its sessions around the others
     return max(e for _, _, e in sessions) + 240
 
 
@@ -182,11 +195,15 @@ def _library(sessions, now):
         games.append({"id": gid, "source": source, "name": name, "install_dir": folder, "extra": extra,
                       "exe_names": [], "strict_exes": []})
     db.sync_games(games)
-    for gid, source, *_ in LIBRARY:
-        appid = gid.split(":", 1)[1]
-        db.set_art(gid, {"cover": STEAM_ART.format(appid) + "library_600x900.jpg" if source == "steam" else None,
-                         "hero": STEAM_ART.format(appid) + "library_hero.jpg" if source == "steam" else None,
-                         "source": "steam" if source == "steam" else None, "ts": now})  # fresh, so nothing re-fetches it
+    for gid, *_ in LIBRARY:
+        if gid in MS_IMAGES:
+            cover, hero = MS_IMAGES[gid]
+            art = {"cover": MS_ART.format(cover, 600), "hero": MS_ART.format(hero, 1920), "source": "microsoft-store"}
+        else:
+            appid = ON_STEAM_TOO.get(gid) or gid.split(":", 1)[1]
+            art = {"cover": STEAM_ART.format(appid) + "library_600x900.jpg",
+                   "hero": STEAM_ART.format(appid) + "library_hero.jpg", "source": "steam"}
+        db.set_art(gid, {**art, "ts": now})  # fresh, so nothing re-fetches it
     db.update_game(ER, notes="Strength build, level 92, two-handing a greatsword. Just reached the capital after "
                              "Rykard. Skipped most of Caelid so far.")
     db.update_game(VAL, notes="Main Sova, flex Omen. Working on not dying alone on site.")
