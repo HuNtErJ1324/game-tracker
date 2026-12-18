@@ -18,6 +18,9 @@ RUN curl -fsSL https://app.primeintellect.ai/prime-agent/install.sh -o /tmp/prim
     && chmod -R a+rX /opt/prime-agent \
     && HOME=/tmp setpriv --reuid=1000 --regid=1000 --clear-groups /opt/prime-agent/bin/prime-agent --version \
     && rm -rf /tmp/prime-agent-install.sh /tmp/prime-agent-build
+# `prime-agent` in a shell in the container (docker compose exec coach prime-agent ...). On the PATH rather than linked
+# into /usr/local/bin: the launcher finds its payload next to its own path ($0/../share), which a link would move.
+ENV PATH="${PATH}:/opt/prime-agent/bin"
 
 COPY docker/entrypoint.sh /usr/local/bin/gametracker-entrypoint
 COPY docker/gametracker.sh /usr/local/bin/gametracker

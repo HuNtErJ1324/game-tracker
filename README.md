@@ -211,8 +211,8 @@ questions (prime-agent carries the session over).
   `docker compose build --build-arg PRIME_AGENT_VERSION=x.y.z`). A model OpenAI has released that prime-agent
   doesn't list yet can go in `NEW_GPT_MODELS` in `coach_runner.py` (GPT-6.3 Astra was the first): the coach adds it
   to `models.json` in its own home until prime-agent's model catalog has it. GPT models always run through prime-agent.
-  Signing in from a terminal works too: `docker compose exec -u 1000 -e HOME=/prime-home coach
-  /opt/prime-agent/bin/prime-agent` (with your `PUID` in place of 1000), then `/login`.
+  Signing in from a terminal works too: `docker compose exec -u 1000 -e HOME=/prime-home coach prime-agent` (with
+  your `PUID` in place of 1000), then `/login`.
 
 Only the coach can use GPT models: improvement tips, death reviews and the guides knowledge base still run on Claude.
 
