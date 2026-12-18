@@ -12,8 +12,8 @@ from .common import CS2, DL, ER, FOCUS, LOL, R, VAL
 
 def seed(val_matches, sessions, now):
     _improve(val_matches, now)
-    _coach(val_matches, now)
-    _tips(val_matches, now)
+    said = _coach(val_matches, now)
+    _tips(val_matches, now, said)
 
 
 # ---------------- improvement loop ----------------
@@ -91,7 +91,8 @@ CLAUDE = "claude-opus-5-5 via prime-agent"
 GPT = "gpt-5.5 via prime-agent (ChatGPT)"
 
 def _coach(val_matches, now):
-    """A few earlier conversations, written for the demo from its own numbers, plus notes the coach saved."""
+    """A few earlier conversations, written for the demo from its own numbers, plus notes the coach saved. Returns
+    what the VALORANT answer called the stronger side and the weakest map, for the tips next to it."""
     from .. import db
     from ..games.valorant import stats
     asked = now - 6 * 86400  # the VALORANT conversation only knows the matches before it
@@ -100,11 +101,12 @@ def _coach(val_matches, now):
     st = stats.round_stats(recent)
     wins = sum(1 for m in recent if m["won"])
     k, d = sum(m["kills"] for m in recent), sum(m["deaths"] for m in recent)
-    by_map = {}
-    for m in recent:
-        by_map.setdefault(m["map"], []).append(bool(m["won"]))  # a draw isn't a win
-    maps = sorted(by_map.items(), key=lambda t: (sum(t[1]) / len(t[1]), -len(t[1])))
-    worst, best = maps[0], maps[-1]
+    maps = _maps(recent)
+    worst = maps[0]
+    # Its best map, but not the one the tips on the same page now call the weakest: a week on, that can have turned,
+    # and side by side the two would read as a contradiction.
+    weakest_now = _maps(_tips_window(val_matches))[0][0]
+    best = next((t for t in reversed(maps) if t[0] != weakest_now and len(t[1]) > 1 and _rate(t) > 0.5), None)
     side = max(st["sides"], key=lambda s: st["sides"][s]["won"] / max(1, st["sides"][s]["rounds"]))
     fd_side = max(st["sides"], key=lambda s: st["sides"][s]["fd"])
     died = [r for m in recent for r in m["rounds"] if r["death"]]
@@ -131,7 +133,7 @@ Your KAST is **{100 * st['kast']:.0f}%** and you take the first kill in {100 * s
 ## What's going well
 
 - **{side.title()} rounds**: {st['sides'][side]['won']} of {st['sides'][side]['rounds']} won, your stronger side.
-- **{best[0]}**: {sum(best[1])} wins from {len(best[1])} games. Keep queuing it.
+{f"- **{best[0]}**: {_record(best)} games. Keep queuing it." if best else ""}
 
 ## What's costing you rounds
 
@@ -139,7 +141,7 @@ Your KAST is **{100 * st['kast']:.0f}%** and you take the first kill in {100 * s
 {100 * st['traded']:.0f}% of your deaths get traded.
 - **First deaths** in {100 * st['fd']:.0f}% of rounds, more of them on {fd_side}.
 - **Moving shots.** {100 * moving:.0f}% of the fights you finish start with a shot on the move.
-- **{worst[0]}** is your weakest map: {sum(worst[1])} wins from {len(worst[1])}.
+- **{worst[0]}** is your weakest map: {_record(worst)}.
 
 ## For your next session
 
@@ -149,7 +151,7 @@ Your KAST is **{100 * st['kast']:.0f}%** and you take the first kill in {100 * s
 
 I'll keep an eye on the isolated-deaths number in your next matches."""),
         (VAL, 1, asked + 240, CLAUDE, "Which map should I practise first?", f"""**{worst[0]}.** It's where you lose most \
-({sum(worst[1])} wins from {len(worst[1])}), so it's where practice pays off first.
+({_record(worst)}), so it's where practice pays off first.
 
 - Learn two Recon Bolt lineups for each site, one for attack and one for retakes. Write them down as you go.
 - On defense, play the site next to your team's sentinel rather than alone at the far angle.
@@ -214,6 +216,7 @@ You haven't touched **Valheim** in almost a year. It's best with friends, so I'd
         db.kb_add_coach_note(VAL, topic, title, points)
     with db.connect() as con:
         con.execute("UPDATE kb_notes SET ts = ? - id * 3600 WHERE game_id = ?", (now - 6 * 86400, VAL))
+    return {"stronger": side, "weakest": worst[0]}
 
 
 def _league_convo(now):
@@ -276,21 +279,32 @@ back.
 
 # ---------------- tips on game pages ----------------
 
-def _tips(val_matches, now):
+def _tips(val_matches, now, said):
     """The tips section on each main game's page, as tips.py stores an update (stamped current, so nothing is
-    rewritten: the demo has no API key anyway)."""
-    from .. import db, tips
+    rewritten: the demo has no API key anyway). On the VALORANT page they sit next to the coach's week-old answer
+    (`said`), which covers other matches: a strength it would seem to contradict is left out."""
+    from .. import db
     from ..games.league import opgg
-    comp = [m for m in val_matches if m["queue"] == "Competitive"][-10:]
+    from ..games.valorant import stats
+    comp = _tips_window(val_matches)
     died = [r for m in comp for r in m["rounds"] if r["death"]]
     iso = sum(1 for r in died if (r["death"]["facts"].get("ally_m") or 0) > 15) / max(1, len(died))
     shots = [m["shots"] for m in comp if m.get("shots")]
     moving = sum(s["moving_first"] for s in shots) / max(1, sum(s["engagements"] for s in shots))
-    by_map = {}
-    for m in comp:
-        by_map.setdefault(m["map"], []).append(bool(m["won"]))
-    worst = min(by_map.items(), key=lambda t: (sum(t[1]) / len(t[1]), -len(t[1])))
+    maps = _maps(comp)
+    worst, good = maps[0], maps[-1]
     wins = sum(1 for m in comp if m["won"])
+    st = stats.round_stats(comp)  # the strengths, from the same matches, when they hold
+    side = max(st["sides"], key=lambda s: st["sides"][s]["won"] / max(1, st["sides"][s]["rounds"]))
+    kd = sum(m["kills"] for m in comp) / max(1, sum(m["deaths"] for m in comp))
+    strengths = [line for ok, line in (
+        (st["fk"] > st["fd"], "You take the first kill in more rounds than you give up the first death."),
+        (kd >= 1, f"You win more fights than you lose: a {kd:.2f} K/D over these matches."),
+        (side == said["stronger"], f"Your {side} rounds are your stronger half: {st['sides'][side]['won']} of "
+                                   f"{st['sides'][side]['rounds']} won."),
+        (good[0] not in (worst[0], said["weakest"]) and len(good[1]) > 1 and _rate(good) > 0.5,
+         f"{good[0]} is going well: {_record(good)}."),
+    ) if ok]
     last = val_matches[-1]
     lol = (db.snapshots(LOL, "lol_rank", 1) or [{}])[0].get("data") or {}
     solo = next((q for q in lol.get("queues") or [] if q.get("queue") == "RANKED_SOLO_5x5"), {})
@@ -316,13 +330,12 @@ def _tips(val_matches, now):
                  "why": "You used Owl Drone after the first contact in most rounds you died with it unused.",
                  "how": "On attack, fly the drone into the site's first corner as your team moves in, and call the tag.",
                  "status": "new", "link": ""},
-                {"title": f"Play {worst[0]} defense next to your sentinel", "area": "Maps",
-                 "why": f"{worst[0]} is your weakest map lately: {sum(worst[1])} wins from {len(worst[1])}.",
-                 "how": "Stand where your sentinel's utility covers you, and give up the far angle early.",
-                 "status": "ongoing", "link": ""},
+                *([{"title": f"Play {worst[0]} defense next to your sentinel", "area": "Maps",
+                    "why": f"{worst[0]} is your weakest map lately: {_record(worst)}.",
+                    "how": "Stand where your sentinel's utility covers you, and give up the far angle early.",
+                    "status": "ongoing", "link": ""}] if _rate(worst) < 0.5 else []),
             ],
-            "strengths": ["You take the first kill in more rounds than you give up the first death.",
-                          "Your attack rounds are your stronger half."],
+            "strengths": strengths,
             "cleared": [{"title": "Survive the first 20 seconds of a round", "why": "First deaths fell from 24% to 17% of rounds."}],
         }),
         ER: ("after your session", {
@@ -395,11 +408,41 @@ def _tips(val_matches, now):
             "cleared": [],
         }),
     }
+    store_tips(sets, now, R)
+
+
+def store_tips(sets, now, rand):
+    """Store {game id: (why, tips data)} the way tips.py stores an update, stamped with the game's data as it is now
+    (so call it once a game's data is all written). `rand` is the caller's random source."""
+    from .. import db, tips
     rows = []
     for gid, (why, data) in sets.items():
         game = db.get_game(gid)
         ms = db.matches(gid, 1)
         data = dict(data, last_match_ts=ms[0]["ts"] if ms else None, notes_hash=tips._notes_hash(game))
-        rows.append((gid, now - R.uniform(1200, 7200), tips._stamp(game), why, json.dumps(data), "claude-opus-5-5"))
+        rows.append((gid, now - rand.uniform(1200, 7200), tips._stamp(game), why, json.dumps(data), "claude-opus-5-5"))
     with db.connect() as con:
         con.executemany("INSERT INTO tips (game_id, ts, stamp, why, data, model) VALUES (?,?,?,?,?,?)", rows)
+
+
+def _tips_window(val_matches):
+    """The matches the VALORANT tips are written from: the last 10 competitive ones."""
+    return [m for m in val_matches if m["queue"] == "Competitive"][-10:]
+
+
+def _maps(ms):
+    """[(map, [won, ...])], weakest record first (more games first among equal records). A draw isn't a win."""
+    by_map = {}
+    for m in ms:
+        by_map.setdefault(m["map"], []).append(bool(m["won"]))
+    return sorted(by_map.items(), key=lambda t: (_rate(t), -len(t[1])))
+
+
+def _rate(t):
+    return sum(t[1]) / len(t[1])
+
+
+def _record(t):
+    """'2 wins from 3' for a (map, [won, ...]) from _maps."""
+    won = sum(t[1])
+    return f"{won} win{'' if won == 1 else 's'} from {len(t[1])}"

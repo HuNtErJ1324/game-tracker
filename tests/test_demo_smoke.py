@@ -234,8 +234,9 @@ def test_static_routes(crawled, demo):
 
 def test_game_pages(crawled):
     pages = {p: d for p, (s, d) in crawled.items() if re.fullmatch(r"/api/games/[^/?]+", p) and s == 200}
-    val, er = pages["/api/games/riot%3Avalorant"], pages["/api/games/steam%3A1245620"]
-    for page in (val, er):
+    for gid in ("riot%3Avalorant", "steam%3A1245620", "riot%3Aleague_of_legends", "steam%3A730", "steam%3A1422450",
+                "battlenet%3AOverwatch"):  # the README promises tips on the game pages
+        page = pages[f"/api/games/{gid}"]
         assert page["tips"]["tips"] and page["tips"]["headline"], page["game"]["name"]
     keys = {p["key"] for page in pages.values() for p in page["panels"]}
     assert {"valorant", "cs2", "league", "deadlock", "overwatch"} <= keys, keys

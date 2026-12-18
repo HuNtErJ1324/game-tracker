@@ -2,6 +2,7 @@
 and hero, as a summary and in full), synced before the first session and after each one, as the plugin syncs it.
 That gives the game page its rank history and a row per session, and each hero page its accuracy over time and its
 own sessions. The made-up player mains support, flexes damage, fills tank, and climbs a little over the five weeks.
+The game page's tips are written from the last profile.
 
 Hero names, roles and portraits are OverFast's own list, written into the cache where the plugin reads it. Overwatch
 has its own random source and fits its sessions around the other games' evenings, so their made-up data doesn't
@@ -55,7 +56,8 @@ BASE_HOURS = {"comp": 140, "qp": 45}  # played before the tracker came along
 
 
 def seed(sessions, now):
-    """Write the hero list, Overwatch sessions (around the other games' sessions) and the career snapshots."""
+    """Write the hero list, Overwatch sessions (around the other games' sessions), the career snapshots and the
+    tips."""
     from .. import config, db
     os.makedirs(config.CACHE_DIR, exist_ok=True)
     with open(os.path.join(config.CACHE_DIR, "ow_heroes.json"), "w", encoding="utf-8") as f:
@@ -67,7 +69,46 @@ def seed(sessions, now):
     plan = _plan(sessions, now)
     db.upsert_sessions([{"uid": uuid.UUID(int=R.getrandbits(128)).hex, "game_id": OW, "start_ts": s, "end_ts": e,
                          "exe": None} for s, e, _, _ in plan])
-    db.ingest(_snapshots(plan))
+    snaps = _snapshots(plan)
+    db.ingest(snaps)
+    from .coach import store_tips
+    store_tips({OW: ("after your session", _tips(snaps))}, now, R)  # last: the tips are stamped with the data above
+
+
+def _tips(snaps):
+    """The game page's tips, from the first and last synced profile (competitive)."""
+    first, last = (next(s["data"] for s in seq if s["kind"] == "ow") for seq in (snaps, snaps[::-1]))
+    career = next(s["data"] for s in snaps[::-1] if s["kind"] == "ow_career")["comp"]
+    heroes = last["comp"]["heroes"]
+    support = sorted((k for k in heroes if HEROES[k][1] == "support"), key=lambda k: -heroes[k]["time_played"])
+    rank = lambda p, role: f"{p['ranks'][role]['division'].title()} {p['ranks'][role]['tier']}"
+    deaths = {k: heroes[k]["average"]["deaths"] for k in support if heroes[k]["games_played"] >= 20}
+    risky = max(deaths, key=deaths.get)
+    slept = career["ana"]["hero_specific"]["enemies_slept_avg_per_10_min"]
+    best = max((k for k in support if heroes[k]["games_played"] >= 20), key=lambda k: heroes[k]["winrate"])
+    level = lambda p: DIVISIONS.index(p["ranks"]["support"]["division"]) * 5 + 5 - p["ranks"]["support"]["tier"]
+    climbed = level(last) > level(first)
+    return {
+        "headline": f"{rank(last, 'support')} on support, mostly {HEROES[support[0]][0]} and {HEROES[support[1]][0]}; "
+                    "staying alive in the backline is the next step.",
+        "tips": [
+            {"title": f"Keep your tank between you and the dive on {HEROES[risky][0]}", "area": "Positioning",
+             "why": f"You die {deaths[risky]:.1f} times per 10 minutes on {HEROES[risky][0]} in competitive, the most "
+                    "of your support heroes.",
+             "how": "Stand where a wall or your tank covers you, and move as the divers jump, not once they land.",
+             "status": "ongoing", "link": ""},
+            {"title": "Save Sleep Dart for whoever dives you", "area": "Abilities",
+             "why": f"You sleep {slept:.1f} enemies per 10 minutes on Ana; spent on a diver, one sleep saves you or "
+                    "your other support.",
+             "how": "Hold it while a Winston, Tracer or Genji could reach you, and sleep the tank only when nobody can.",
+             "status": "new", "link": ""},
+        ],
+        "strengths": [f"{HEROES[best][0]} is your best support: {heroes[best]['winrate']:.0f}% wins over "
+                      f"{heroes[best]['games_played']} competitive games."]
+                     + ([f"Support went from {rank(first, 'support')} to {rank(last, 'support')} over these weeks."]
+                        if climbed else []),
+        "cleared": [],
+    }
 
 
 def _plan(sessions, now):
