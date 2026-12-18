@@ -4,8 +4,10 @@ import os
 import secrets
 import threading
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA_DIR = os.environ.get("GAMETRACKER_DATA") or os.path.join(ROOT, "data")
+from . import datadir
+
+ROOT = datadir.ROOT
+DATA_DIR = datadir.find()  # see datadir.find: GAMETRACKER_DATA, data/ in a copy of the repository, or a folder of your own
 CONFIG_PATH = os.path.join(DATA_DIR, "config.json")
 CACHE_DIR = os.path.join(DATA_DIR, "cache")
 

@@ -1,9 +1,10 @@
 """Demo mode: made-up games, play sessions and matches in a throwaway data folder, with the dashboard on top.
 
-    python -m gametracker demo
+    gametracker demo
 
 The data goes to a new temp folder (deleted when the demo stops), or to GAMETRACKER_DATA when that is set and is
-empty or an earlier demo's folder; any other folder is refused, so a real library is never touched. Only the server
+empty or an earlier demo's folder (folders holding only empty folders count as empty, for a Docker volume the
+coach's mounts made); any other folder is refused, so a real library is never touched. Only the server
 runs: no agent, no scan of this PC, and nothing in the server process can reach the internet (net.go_offline). The
 browser still loads cover art, icons and VALORANT minimaps from Steam's, Riot's, valorant-api.com's and
 deadlock-api.com's public image servers. Every playtime, match, player name, review, tip and coach answer is invented.
@@ -25,10 +26,11 @@ import sys
 import tempfile
 import time
 
+from .. import datadir
 from .common import CS2, DL, ER, LOL, R, VAL, day_start, uid
 
 PORT = 8788  # not 8787, so the demo can run next to a real tracker
-MARKER = ".gametracker-demo"
+MARKER = datadir.DEMO_MARKER
 
 STEAM_ART = "https://cdn.akamai.steamstatic.com/steam/apps/{}/"
 STEAM = r"C:\Program Files (x86)\Steam\steamapps\common"
@@ -68,11 +70,20 @@ def prepare():
     if not want:
         return tempfile.mkdtemp(prefix="gametracker-demo-"), False
     want = os.path.abspath(want)
-    if os.path.isdir(want) and os.listdir(want):
-        if not os.path.exists(os.path.join(want, MARKER)):
-            sys.exit(f"GAMETRACKER_DATA is {want}, which holds data that isn't from the demo. The demo won't touch it: "
-                     "unset GAMETRACKER_DATA, or point it at a new folder.")
-        shutil.rmtree(want)  # an earlier demo: start over with fresh dates
+    if not os.path.isdir(want):
+        return want, True
+    if os.path.exists(os.path.join(want, MARKER)):  # an earlier demo: start over with fresh dates
+        for name in os.listdir(want):  # the folder's contents, not the folder: it may be a Docker volume
+            path = os.path.join(want, name)
+            if os.path.isdir(path) and not os.path.islink(path):
+                if os.listdir(path):  # empty ones may be the coach's mounts: they stay
+                    shutil.rmtree(path, ignore_errors=True)
+            else:
+                os.remove(path)
+    elif any(not os.path.isdir(os.path.join(want, n)) or os.listdir(os.path.join(want, n)) for n in os.listdir(want)):
+        # Anything but empty folders (which Docker makes for the coach's mounts) is someone's data.
+        sys.exit(f"GAMETRACKER_DATA is {want}, which holds data that isn't from the demo. The demo won't touch it: "
+                 "unset GAMETRACKER_DATA, or point it at a new folder.")
     return want, True
 
 
@@ -81,8 +92,11 @@ def start(host="127.0.0.1", port=None):
     folder, keep = prepare()
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, MARKER), "w", encoding="utf-8") as f:
-        f.write("Made by `python -m gametracker demo`. Everything in this folder is made up and safe to delete.\n")
+        f.write("Made by `gametracker demo`. Everything in this folder is made up and safe to delete.\n")
     # config reads these when it's first imported, so they're set before any tracker module loads.
+    loaded = sys.modules.get("gametracker.config")
+    if loaded and os.path.abspath(loaded.DATA_DIR) != os.path.abspath(folder):
+        raise RuntimeError("The demo has to start before anything loads gametracker.config")
     os.environ["GAMETRACKER_DATA"] = folder
     for k in ("ANTHROPIC_API_KEY", "STEAM_API_KEY", "YOUTUBE_API_KEY", "COACH_URL", "COACH_HOME", "COACH_WORKSPACE",
               "COACH_FRAMES"):

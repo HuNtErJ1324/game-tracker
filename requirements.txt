@@ -1,3 +1,4 @@
+# The same dependencies as pyproject.toml, for start.bat without uv and the Docker image: keep the two in step.
 requests>=2.31
 anthropic>=1.0
 psutil>=5.9; sys_platform == "win32"

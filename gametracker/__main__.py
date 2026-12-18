@@ -1,21 +1,32 @@
 """Game Tracker command line.
 
-  python -m gametracker                 run everything on this PC (server + agent), open the dashboard
-  python -m gametracker server          dashboard/database only (e.g. on a home server)
-  python -m gametracker agent --server URL --token TOKEN
-                                        tracker only, reporting to a remote server (saved for next time)
-  python -m gametracker scan            print the games detected on this PC
-  python -m gametracker token           print the agent token for this server
-  python -m gametracker demo            the dashboard with made-up data in a throwaway folder (nothing on this PC is read)
-  python -m gametracker valorant-patch [replay] [--write]
-                                        work out a new VALORANT patch's replay scramble from a saved replay
+  gametracker                 on Windows: run everything on this PC (server, tracker and coach), open the dashboard.
+                              Elsewhere (games can only be tracked on Windows): the demo until this machine has a
+                              tracker's data, then the server
+  gametracker run             server, tracker and coach on this PC (Windows)
+  gametracker server          dashboard/database/coach only (e.g. on a home server)
+  gametracker agent --server URL --token TOKEN
+                              tracker only, reporting to a remote server (saved for next time; Windows)
+  gametracker scan            print the games detected on this PC (Windows)
+  gametracker token           print the agent token for this server
+  gametracker demo            the dashboard with made-up data in a throwaway folder (nothing on this PC is read)
+  gametracker valorant-patch [replay] [--write]
+                              work out a new VALORANT patch's replay scramble from a saved replay
+
+`python -m gametracker ...` works the same. GAMETRACKER_DATA sets the data folder.
 """
 import argparse
 import os
+import signal
 import sys
 import threading
 import time
 import webbrowser
+
+from . import REPO, RUN
+
+WINDOWS_ONLY = ("The tracker reads your launchers, running games and game clients through Windows, so it only runs on "
+                "a Windows PC. There, run:\n\n    {cmd}\n")
 
 
 def _wait_forever(stoppers, alive=lambda: True):
@@ -29,9 +40,28 @@ def _wait_forever(stoppers, alive=lambda: True):
         time.sleep(1)
 
 
+def _need_windows(cmd):
+    if sys.platform != "win32":
+        sys.exit(WINDOWS_ONLY.format(cmd=cmd))
+
+
+def _data_folder():
+    from . import config
+    print(f"Data folder: {config.DATA_DIR}")
+
+
+def _browse(url):
+    """Open the dashboard, unless this is a machine with no desktop (a Linux server: there webbrowser would start a
+    text browser in the terminal, if it found one)."""
+    if sys.platform in ("win32", "darwin") or os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"):
+        webbrowser.open(url)
+
+
 def cmd_all(args):
+    _need_windows(RUN)
     from . import config, server
     from .agent import Agent
+    _data_folder()
     port = args.port or int(config.get("web_port") or 8787)
     httpd = server.serve(args.host, port)
     url = f"http://localhost:{port}"
@@ -39,26 +69,36 @@ def cmd_all(args):
     agent = Agent(f"http://127.0.0.1:{port}", config.agent_token())
     threading.Thread(target=agent.run, daemon=True, name="agent").start()
     if not args.no_browser:
-        webbrowser.open(url)
+        _browse(url)
     _wait_forever([agent.stop, httpd.shutdown])
 
 
 def cmd_server(args):
+    from . import datadir
+    if os.environ.get("GAMETRACKER_DEMO_IF_EMPTY") == "1" and not datadir.has_data(datadir.find()):
+        print("GAMETRACKER_DEMO_IF_EMPTY is set and there's no data yet: starting the demo.")
+        args.no_browser = True
+        return cmd_demo(args)
     from . import config, server
+    _data_folder()
     port = args.port or int(config.get("web_port") or 8787)
     httpd = server.serve(args.host, port)
     print(f"Game Tracker server on http://{args.host}:{port}  (Ctrl+C to stop)")
-    print("Agent token: see Settings in the dashboard, or run `python -m gametracker token`.")
+    print("Agent token: see Settings in the dashboard, or run `gametracker token`.")
     in_container = os.path.exists("/.dockerenv")  # Docker maps the port; the bind address is the compose file's call
     if args.host in ("0.0.0.0", "::") and not in_container:
         print("Note: listening on all interfaces. Prefer --host 127.0.0.1 behind `tailscale serve`, "
               "or bind to this machine's Tailscale IP.")
+    if not args.cmd and not args.no_browser:  # started with no command on a Mac or Linux desktop
+        _browse(f"http://localhost:{port}")
     _wait_forever([httpd.shutdown])
 
 
 def cmd_agent(args):
+    _need_windows(f"{RUN} agent --server URL --token TOKEN")
     from . import config
     from .agent import Agent
+    _data_folder()
     saved = config.load_agent()
     url = args.server or saved.get("server_url")
     token = args.token or saved.get("token")
@@ -76,6 +116,7 @@ def cmd_agent(args):
 
 
 def cmd_scan(args):
+    _need_windows(f"{RUN} scan")
     from . import detect
     games = detect.scan_all()
     for g in games:
@@ -91,7 +132,7 @@ def cmd_demo(args):
     print(f"Game Tracker demo at {url}  (Ctrl+C to stop)")
     print(f"Made-up data in {folder}" + ("" if keep else ", deleted when the demo stops"))
     if not args.no_browser:
-        webbrowser.open(url)
+        _browse(url)
     _wait_forever([httpd.shutdown])
     demo.cleanup(folder, keep)
 
@@ -111,7 +152,29 @@ def cmd_valorant_patch(args):
     sys.exit(find_build.main(args))
 
 
-def main():
+def pick(args):
+    """The function that runs the command line's command. With no command: everything on a Windows PC. Anywhere else
+    nothing can be tracked, so it's the demo until this machine holds a tracker's data (a server that was set up
+    here), then the server."""
+    if args.cmd:
+        return {"run": cmd_all, "server": cmd_server, "agent": cmd_agent, "scan": cmd_scan, "token": cmd_token,
+                "demo": cmd_demo, "coach-runner": cmd_coach_runner, "valorant-patch": cmd_valorant_patch}[args.cmd]
+    if sys.platform == "win32":
+        return cmd_all
+    from . import datadir  # not config: the demo has to pick its own folder before config settles one
+    return cmd_server if datadir.has_data(datadir.find()) else cmd_demo
+
+
+def _elsewhere_note(fn):
+    """What a Mac or Linux machine prints first when it's started with no command."""
+    if fn is cmd_demo:
+        print("This is the demo: everything you'll see is made up. Games can only be tracked on Windows.")
+    print(f"To track your games, run this on your Windows gaming PC:\n\n    {RUN}\n\n"
+          f"To keep the dashboard on this machine instead, run `gametracker server` here and point the PC's tracker "
+          f"at it (Settings > Run the server elsewhere). More: {REPO}#readme\n")
+
+
+def parser():
     p = argparse.ArgumentParser(prog="gametracker", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd")
     for name in ("run", "server", "demo"):
@@ -136,13 +199,26 @@ def main():
     p.add_argument("--port", type=int)
     p.add_argument("--no-browser", action="store_true")
     p.add_argument("--log", help="append output to this file instead of the console")
-    args = p.parse_args()
+    return p
+
+
+def main(argv=None):
+    args = parser().parse_args(argv)
     if args.log:
         os.makedirs(os.path.dirname(os.path.abspath(args.log)), exist_ok=True)
         sys.stdout = sys.stderr = open(args.log, "a", encoding="utf-8", buffering=1)
-    {"run": cmd_all, None: cmd_all, "server": cmd_server, "agent": cmd_agent,
-     "scan": cmd_scan, "token": cmd_token, "demo": cmd_demo, "coach-runner": cmd_coach_runner,
-     "valorant-patch": cmd_valorant_patch}[args.cmd](args)
+    fn = pick(args)
+    if not args.cmd and sys.platform != "win32":
+        _elsewhere_note(fn)
+    signal.signal(signal.SIGTERM, _stop_signal)  # `docker stop`, `kill`: stop the way Ctrl+C does (the demo cleans up)
+    try:
+        fn(args)
+    except KeyboardInterrupt:
+        pass
+
+
+def _stop_signal(signum, frame):
+    raise KeyboardInterrupt
 
 
 if __name__ == "__main__":

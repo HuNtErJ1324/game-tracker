@@ -1,0 +1,44 @@
+[project]
+name = "game-tracker"
+version = "0.1.0"
+description = "A self-hosted game library, play tracker and coach: tracks what you play on your Windows PC, with Claude (or GPT) coaching on top."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+# 3.11 is the oldest with wheels for every dependency (boon-deadlock). The ceiling keeps uv from picking a Python that
+# the gaming PC's compiled dependencies (demoparser2, boon-deadlock, pyooz) have no wheels for yet: raise it once they do.
+requires-python = ">=3.11,<3.15"
+# Keep in step with requirements.txt (start.bat without uv and the Docker image install from that).
+dependencies = [
+    "requests>=2.31",
+    "anthropic>=1.0",
+    "psutil>=5.9; sys_platform == 'win32'",
+    "demoparser2>=0.42; sys_platform == 'win32'",     # CS2 demo reading on the gaming PC
+    "boon-deadlock>=0.19; sys_platform == 'win32'",   # Deadlock replay reading on the gaming PC
+    "pyarrow>=15; sys_platform == 'win32'",           # Zstandard: unpacks Deadlock replay downloads
+    "pyooz>=0.0.8; sys_platform == 'win32'",          # Oodle decoder: reads saved VALORANT replays on the gaming PC
+    "imageio-ffmpeg>=0.5; sys_platform == 'win32'",   # bundled ffmpeg: cuts death frames from NVIDIA recordings on the PC
+    "youtube-transcript-api>=1.2",                    # guide captions for the knowledge base (server side)
+]
+
+[project.urls]
+Homepage = "https://github.com/HuNtErJ1324/game-tracker"
+
+[project.scripts]
+gametracker = "gametracker.__main__:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["gametracker"]  # with the dashboard (gametracker/web) and the demo's data files
+
+[tool.hatch.build.targets.sdist]
+include = ["gametracker", "tests", "requirements.txt", "start.bat", "start-hidden.vbs", "LICENSE", "README.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -5,3 +5,7 @@ __pycache__/
 .env
 docker-compose.override.yml
 .pytest_cache/
+# uv run makes these; uvx installs from pyproject.toml and needs no lock
+uv.lock
+/dist/
+/build/
