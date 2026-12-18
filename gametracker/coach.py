@@ -2,7 +2,7 @@
 
 Builds a context from everything the tracker knows about a game (playtime, sessions,
 achievements with unlock dates and global rarity, competitive stats, your notes) and asks Claude,
-either through prime-agent (default) or straight through the Anthropic API, or a GPT model on the
+either through prime-agent (when it's there) or straight through the Anthropic API, or a GPT model on the
 player's ChatGPT subscription through prime-agent.
 """
 import os
@@ -200,7 +200,7 @@ def ask(game, preset="auto", question="", spoiler=None, match_id=None, gen=None,
     q = question.strip() or PRESETS.get(preset, PRESETS["story"])
     provider, model = split_model(model or config.get("coach_model"))
     # prime-agent is the harness for every model; GPT models can't go without it, Claude models can (coach_backend)
-    backend = "prime-agent" if provider == CHATGPT else (config.get("coach_backend") or "prime-agent")
+    backend = "prime-agent" if provider == CHATGPT else harness()["backend"]
     key = config.get("anthropic_api_key")
     if provider == "anthropic" and not key:
         raise RuntimeError("Claude isn't set up yet: add your Claude API key in Settings, or pick a ChatGPT model.")
@@ -279,6 +279,21 @@ def delete_conversation(gid, gen):
 
 
 # ---------------- prime-agent (via the coach runner) ----------------
+
+def harness():
+    """What runs the coach's Claude models: {"setting", "backend": "prime-agent" or "anthropic", "prime_agent":
+    whether prime-agent is there, "where": "container" or "here"}. The "auto" setting (the default) uses prime-agent
+    when the coach container is set up (COACH_URL) or prime-agent is installed on this machine, and otherwise asks the
+    Claude API directly, so the coach works with nothing but an API key."""
+    setting = config.get("coach_backend") or "auto"
+    if os.environ.get("COACH_URL"):
+        found, where = True, "container"  # the container reports its own trouble when asked
+    else:
+        from . import coach_runner
+        found, where = bool(coach_runner.find_bin()), "here"
+    backend = setting if setting in ("prime-agent", "anthropic") else ("prime-agent" if found else "anthropic")
+    return {"setting": setting, "backend": backend, "prime_agent": found, "where": where}
+
 
 def _call(url, payload=None, timeout=30):
     """GET (no payload) or POST to the coach container. Its own errors come back as RuntimeError."""

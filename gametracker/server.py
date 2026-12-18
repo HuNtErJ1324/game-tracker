@@ -127,6 +127,12 @@ def overview():
     }
 
 
+def settings():
+    """Settings for the dashboard (secrets masked), with what the coach's "auto" harness comes to."""
+    from . import coach
+    return {**config.public(), "harness": coach.harness()}
+
+
 def match_brief(data):
     """Map, score and result of a match, to name its coach conversation."""
     d = data or {}
@@ -570,11 +576,11 @@ class Handler(BaseHTTPRequestHandler):
             STATE.push({"type": "scan"})
             return self._json({"queued": True, "agent_online": STATE.online()})
         if path == "/api/settings" and method == "GET":
-            return self._json(config.public())
+            return self._json(settings())
         if path == "/api/settings" and method == "POST":
             config.update(self._body())
             STATE.push({"type": "config"})
-            return self._json(config.public())
+            return self._json(settings())
         if path == "/api/settings/agent-token" and method == "GET":
             return self._json({"token": config.agent_token()})
         return self._json({"error": "not found"}, 404)

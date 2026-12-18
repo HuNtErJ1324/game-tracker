@@ -20,9 +20,10 @@ DEFAULTS = {
     # The coach's model: a Claude model ID, or "openai-codex/<model>" for a GPT model on the ChatGPT subscription the
     # coach's prime-agent is signed in to (Settings > Coach).
     "coach_model": "claude-opus-5-5",
-    # How the coach reaches Claude: "prime-agent" (needs PRIME_AGENT_BIN or prime-agent on PATH) or "anthropic".
+    # How the coach reaches Claude: "prime-agent" (the coach container, PRIME_AGENT_BIN or prime-agent on PATH),
+    # "anthropic" (the Claude API directly), or "auto": prime-agent when it's there, else the Claude API.
     # GPT models always run through prime-agent.
-    "coach_backend": "prime-agent",
+    "coach_backend": "auto",
     "coach_web_search": True,
     "spoiler_level": "light",  # none | light | full
     # Optional: Steam Web API key (local achievement files are used without one).

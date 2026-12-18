@@ -27,6 +27,7 @@ WORKSPACE = os.environ.get("COACH_WORKSPACE", "/workspace")
 THREADS_PATH = os.path.join(HOME, "gametracker-threads.json")
 _locks, _locks_guard, _threads_guard = {}, threading.Lock(), threading.Lock()
 _slots = threading.Semaphore(2)  # at most two agents at once
+IN_CONTAINER = False  # serve() (the coach container's service) sets it; without Docker this runs in the server
 
 AGENTS_MD = """# Game Tracker coach workspace
 
@@ -255,10 +256,25 @@ def prepare_workspace():
     os.makedirs(os.path.join(WORKSPACE, "outbox"), exist_ok=True)
 
 
+def find_bin():
+    """prime-agent's path: PRIME_AGENT_BIN when it's set, else prime-agent on PATH or where its installer puts it
+    (~/.local/bin). None when it isn't installed."""
+    path = os.environ.get("PRIME_AGENT_BIN")
+    if not path:
+        path = shutil.which("prime-agent")
+        if not path and os.name != "nt":
+            path = os.path.join(os.path.expanduser("~"), ".local", "bin", "prime-agent")
+    return path if path and os.path.exists(path) else None
+
+
 def _bin():
-    path = os.environ.get("PRIME_AGENT_BIN") or shutil.which("prime-agent")
-    if not path or not os.path.exists(path):
-        raise RuntimeError("prime-agent isn't installed in the coach container. Check PRIME_AGENT_DIR (see the README).")
+    path = find_bin()
+    if not path:
+        raise RuntimeError(
+            "prime-agent isn't installed in the coach container. Rebuild it (docker compose build), or check "
+            "PRIME_AGENT_DIR if you set one (see the README)." if IN_CONTAINER else
+            "prime-agent isn't installed on this machine. Install it (see Coach harness in the README) or set "
+            "PRIME_AGENT_BIN. Claude models can do without it: Settings > Coach > Harness > None.")
     return path
 
 
@@ -515,7 +531,7 @@ class _Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         try:
             if self.path == "/health":
-                return self._json({"ok": True, "prime_agent": bool(os.environ.get("PRIME_AGENT_BIN") or shutil.which("prime-agent"))})
+                return self._json({"ok": True, "prime_agent": bool(find_bin())})
             if self.path == "/chatgpt":
                 return self._json(chatgpt_status())
             if self.path == "/models":
@@ -550,6 +566,8 @@ class _Handler(BaseHTTPRequestHandler):
 
 
 def serve(host="0.0.0.0", port=8790):
+    global IN_CONTAINER
+    IN_CONTAINER = True
     prepare_workspace()
     print(f"Coach runner on {host}:{port} (home {HOME}, workspace {WORKSPACE})", flush=True)
     ThreadingHTTPServer((host, port), _Handler).serve_forever()

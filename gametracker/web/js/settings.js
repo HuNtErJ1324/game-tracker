@@ -21,8 +21,8 @@ async function viewSettings() {
           <span class="help">Used everywhere the coach answers; the chat page also has a picker of its own. Claude models use the key above; ChatGPT models use your ChatGPT plan through prime-agent, once it's signed in below.</span></div>
         <div class="field"><span class="label">ChatGPT plan</span><div id="chatgpt"><span class="help">Checking…</span></div></div>
         <div class="field"><label for="f-coach_backend">Harness</label>
-          <select id="f-coach_backend" name="coach_backend"><option value="prime-agent">prime-agent: memory, your full data, tools</option><option value="anthropic">None: the Claude API directly (Claude models only)</option></select>
-          <span class="help">What runs the coach's model. prime-agent runs every model, Claude and ChatGPT. Without a harness, Claude models answer from the data sent with each question and have no memory, but can use Claude's own web search; ChatGPT models still run through prime-agent.</span></div>
+          <select id="f-coach_backend" name="coach_backend"><option value="auto">Auto: prime-agent when it's installed, otherwise none</option><option value="prime-agent">prime-agent: memory, your full data, tools</option><option value="anthropic">None: the Claude API directly (Claude models only)</option></select>
+          <span class="help">What runs the coach's model. prime-agent runs every model, Claude and ChatGPT. Without a harness, Claude models answer from the data sent with each question and have no memory, but can use Claude's own web search; ChatGPT models still run through prime-agent. ${harnessNow(s.harness)}</span></div>
         <div class="field"><label for="f-spoiler_level">Default spoiler level</label>
           <select id="f-spoiler_level" name="spoiler_level"><option value="none">No spoilers</option><option value="light">Light spoilers</option><option value="full">Spoilers OK</option></select></div>
         <label class="check"><input type="checkbox" name="coach_web_search" ${s.coach_web_search ? "checked" : ""}> Let the coach search the web for guides and patch notes</label>
@@ -86,7 +86,7 @@ async function viewSettings() {
     </div>
   </div>`;
   document.getElementById("f-spoiler_level").value = s.spoiler_level;
-  document.getElementById("f-coach_backend").value = s.coach_backend || "prime-agent";
+  document.getElementById("f-coach_backend").value = s.coach_backend || "auto";
   const form = document.getElementById("settings-form");
   const allowed = document.getElementById("f-allowed_hosts");
   const collect = () => {
@@ -132,6 +132,14 @@ async function viewSettings() {
   });
   if (s.video_evidence) captureStatus(0, (state.capRun = (state.capRun || 0) + 1));
   chatgptPanel(s);
+}
+
+// What the harness setting comes to right now (the server checks for prime-agent).
+function harnessNow(h) {
+  if (!h) return "";
+  const pa = h.where === "container" ? "the coach container" : h.prime_agent ? "prime-agent, found on this machine" : "";
+  if (h.backend === "prime-agent") return `Now: ${pa || "prime-agent, which isn't installed on this machine, so the coach can't answer until it is"}.`;
+  return `Now: none, Claude models go straight to the Claude API${h.setting === "auto" ? " (prime-agent isn't installed here)" : ""}.`;
 }
 
 // The coach's ChatGPT sign-in, and the model list that comes with it. The coach's prime-agent signs in once for its
