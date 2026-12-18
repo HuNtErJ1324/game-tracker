@@ -1,34 +1,52 @@
+# The home-server half of Game Tracker: `docker compose up -d`, then `tailscale serve --bg 8787`.
+# Settings go in a .env file next to this one (all optional): TZ, PORT, PUID/PGID, ANTHROPIC_API_KEY,
+# GAMETRACKER_DEMO_IF_EMPTY. See "Run the server on a home server" in the README.
 services:
   gametracker:
     build: .
     restart: unless-stopped
-    user: "${PUID:-1000}:${PGID:-1000}"   # run as your user so ./data stays editable without sudo
     # Only reachable from the server itself; `tailscale serve` publishes it to your tailnet.
     ports:
-      - "127.0.0.1:8787:8787"
+      - "127.0.0.1:${PORT:-8787}:8787"
     volumes:
       - ./data:/data
     environment:
+      PUID: ${PUID:-1000}   # the user the tracker runs as (`id -u`, `id -g`), so ./data stays yours without sudo
+      PGID: ${PGID:-1000}
       TZ: ${TZ:-Etc/UTC}   # set TZ in .env to your timezone (e.g. TZ=Europe/Berlin), so "today" and session days line up
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}   # or paste the key into Settings in the dashboard
       COACH_URL: http://coach:8790
+      # 1: show the made-up demo until real data arrives in ./data (then delete ./data and set it back to 0)
+      GAMETRACKER_DEMO_IF_EMPTY: ${GAMETRACKER_DEMO_IF_EMPTY:-0}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8787/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
 
-  # The coach agent: prime-agent with its own persistent home (sessions, continual-learning memory,
-  # Python kernel), separate from any prime-agent setup on the host. It sees a read-only snapshot of
-  # the tracker database, never the settings file. Not published outside the compose network.
+  # The coach agent: prime-agent (installed in the image) with its own persistent home (sessions, continual-learning
+  # memory, Python kernel), separate from any prime-agent setup on the host. It sees a read-only snapshot of the
+  # tracker database, never the settings file. Not published outside the compose network.
   coach:
     build: .
     restart: unless-stopped
-    user: "${PUID:-1000}:${PGID:-1000}"
     command: ["python", "-m", "gametracker", "coach-runner"]
     volumes:
       - ./data/coach-home:/prime-home
       - ./data/coach-workspace:/workspace
       - ./data/snapshot:/workspace/data:ro
       - ./data/frames:/workspace/frames:ro    # death frames from video evidence, for the coach to look at
-      - ${PRIME_AGENT_DIR:-./prime-agent}:/opt/prime-agent:ro   # prime-agent install dir (set in .env)
     environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
       TZ: ${TZ:-Etc/UTC}
       HOME: /prime-home
       COACH_WORKSPACE: /workspace
-      PRIME_AGENT_BIN: /opt/prime-agent/bin/prime-agent
+      PRIME_AGENT_BIN: ${PRIME_AGENT_BIN:-/opt/prime-agent/bin/prime-agent}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8790/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3

@@ -1,5 +1,9 @@
 data/
 .venv/
 **/__pycache__/
+.git/
+docs/
+tests/
+uv.lock
 *.bat
 *.vbs

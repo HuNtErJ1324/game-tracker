@@ -121,3 +121,18 @@ def test_data_folder(monkeypatch, tmp_path):
     assert datadir.find() == os.path.join(str(tmp_path / "xdg"), "gametracker")
     monkeypatch.delenv("XDG_DATA_HOME")
     assert datadir.find() == os.path.join(str(tmp_path / "home"), ".local", "share", "gametracker")
+
+
+def test_no_tracking_on_top_of_the_demos_data(tmp_path):
+    """A data folder the demo filled (e.g. a Docker volume that showed the demo) is refused by the real server, rather
+    than mixing made-up data with yours."""
+    folder = tmp_path / "data"
+    folder.mkdir()
+    (folder / datadir.DEMO_MARKER).write_text("")
+    env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY",
+                                                            "GAMETRACKER_DEMO_IF_EMPTY")}
+    env.update(GAMETRACKER_DATA=str(folder), PYTHONIOENCODING="utf-8")
+    out = subprocess.run([sys.executable, "-m", "gametracker", "server", "--port", "1"], cwd=ROOT, env=env,
+                         capture_output=True, text=True, timeout=60)
+    assert out.returncode == 1 and "holds the demo's made-up data" in out.stderr, (out.returncode, out.stderr)
+    assert sorted(os.listdir(folder)) == [datadir.DEMO_MARKER]

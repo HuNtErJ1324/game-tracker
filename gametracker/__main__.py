@@ -46,7 +46,11 @@ def _need_windows(cmd):
 
 
 def _data_folder():
-    from . import config
+    """Print the data folder, and refuse one the demo filled: real tracking on top of made-up data would mix the two."""
+    from . import config, datadir
+    if os.path.exists(os.path.join(config.DATA_DIR, datadir.DEMO_MARKER)):
+        sys.exit(f"{config.DATA_DIR} holds the demo's made-up data. Delete that folder (or point GAMETRACKER_DATA "
+                 "at another one) to start tracking for real.")
     print(f"Data folder: {config.DATA_DIR}")
 
 
@@ -171,8 +175,8 @@ def _elsewhere_note(fn):
     if fn is cmd_demo:
         print("This is the demo: everything you'll see is made up. Games can only be tracked on Windows.")
     print(f"To track your games, run this on your Windows gaming PC:\n\n    {RUN}\n\n"
-          f"To keep the dashboard on this machine instead, run `gametracker server` here and point the PC's tracker "
-          f"at it (Settings > Run the server elsewhere). More: {REPO}#readme\n")
+          f"To keep the dashboard on this machine instead, run `{RUN} server` here and point the PC's tracker at it "
+          f"(Settings > Run the server elsewhere). More: {REPO}#readme\n")
 
 
 def parser():
