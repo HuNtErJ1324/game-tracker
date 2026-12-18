@@ -36,7 +36,7 @@ docker compose up -d
 
 Install uv first if you don't have it. On Windows, in PowerShell: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`. On macOS and Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`.
 
-The `git+` address needs git. Without it, use the zip of the code instead: `uvx --from https://github.com/HuNtErJ1324/game-tracker/archive/refs/heads/main.zip gametracker`. Add `--refresh` after `uvx` to pick up a newer version.
+The `git+` address needs git. Without it, use the zip of the code instead: `uvx --from https://github.com/HuNtErJ1324/game-tracker/archive/refs/heads/main.zip gametracker`. From git, uvx checks for a newer version each time it starts; from the zip, add `--refresh` after `uvx` to get one.
 
 Nothing needs a key or an account until you use the Claude features (see [Quick start](#quick-start-everything-on-your-gaming-pc)). On a Mac or Linux machine, which can't track games, `gametracker` with no command opens the demo and says how to track from a Windows PC; once that machine holds a tracker's data (you ran `gametracker server` there), it starts the server instead.
 
@@ -272,6 +272,7 @@ The agent talks to the server with a shared token. Dashboard write requests need
 ```text
 gametracker                     Windows: server + tracker + coach on this PC (what start.bat runs)
                                 elsewhere: the demo until there's data, then the server
+gametracker run                 server + tracker + coach on this PC (Windows)
 gametracker server [--host H]   server only
 gametracker agent --server URL --token T
                                 the tracker, reporting to a server elsewhere (Windows)
