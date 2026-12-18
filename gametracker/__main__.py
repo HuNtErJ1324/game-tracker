@@ -7,6 +7,8 @@
   python -m gametracker scan            print the games detected on this PC
   python -m gametracker token           print the agent token for this server
   python -m gametracker demo            the dashboard with made-up data in a throwaway folder (nothing on this PC is read)
+  python -m gametracker valorant-patch [replay] [--write]
+                                        work out a new VALORANT patch's replay scramble from a saved replay
 """
 import argparse
 import os
@@ -104,6 +106,11 @@ def cmd_token(args):
     print(config.agent_token())
 
 
+def cmd_valorant_patch(args):
+    from .games.valorant import find_build
+    sys.exit(find_build.main(args))
+
+
 def main():
     p = argparse.ArgumentParser(prog="gametracker", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd")
@@ -119,6 +126,12 @@ def main():
     sub.add_parser("token")
     cr = sub.add_parser("coach-runner", help="prime-agent coach service (Docker)")
     cr.add_argument("--port", type=int)
+    vp = sub.add_parser("valorant-patch", help="work out a new VALORANT patch's replay scramble from a saved replay")
+    vp.add_argument("replay", nargs="?", help="a .vrf file or match id (default: the newest saved replay, if its "
+                                              "patch isn't listed yet)")
+    vp.add_argument("--write", action="store_true", help="add the result to movement.BUILDS")
+    vp.add_argument("--jobs", type=int, help="processes for the search (default: all cores but two)")
+    vp.add_argument("--slots", type=int, default=8, help="steps to allow (every build so far: up to 8)")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int)
     p.add_argument("--no-browser", action="store_true")
@@ -128,7 +141,8 @@ def main():
         os.makedirs(os.path.dirname(os.path.abspath(args.log)), exist_ok=True)
         sys.stdout = sys.stderr = open(args.log, "a", encoding="utf-8", buffering=1)
     {"run": cmd_all, None: cmd_all, "server": cmd_server, "agent": cmd_agent,
-     "scan": cmd_scan, "token": cmd_token, "demo": cmd_demo, "coach-runner": cmd_coach_runner}[args.cmd](args)
+     "scan": cmd_scan, "token": cmd_token, "demo": cmd_demo, "coach-runner": cmd_coach_runner,
+     "valorant-patch": cmd_valorant_patch}[args.cmd](args)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,1139 @@
+{
+"champions": {
+"1": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Annie.png",
+"id": "Annie",
+"name": "Annie"
+},
+"103": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ahri.png",
+"id": "Ahri",
+"name": "Ahri"
+},
+"104": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Graves.png",
+"id": "Graves",
+"name": "Graves"
+},
+"105": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Fizz.png",
+"id": "Fizz",
+"name": "Fizz"
+},
+"111": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Nautilus.png",
+"id": "Nautilus",
+"name": "Nautilus"
+},
+"112": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Viktor.png",
+"id": "Viktor",
+"name": "Viktor"
+},
+"115": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ziggs.png",
+"id": "Ziggs",
+"name": "Ziggs"
+},
+"117": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lulu.png",
+"id": "Lulu",
+"name": "Lulu"
+},
+"120": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Hecarim.png",
+"id": "Hecarim",
+"name": "Hecarim"
+},
+"122": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Darius.png",
+"id": "Darius",
+"name": "Darius"
+},
+"134": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Syndra.png",
+"id": "Syndra",
+"name": "Syndra"
+},
+"141": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kayn.png",
+"id": "Kayn",
+"name": "Kayn"
+},
+"145": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kaisa.png",
+"id": "Kaisa",
+"name": "Kai'Sa"
+},
+"157": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yasuo.png",
+"id": "Yasuo",
+"name": "Yasuo"
+},
+"16": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Soraka.png",
+"id": "Soraka",
+"name": "Soraka"
+},
+"164": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Camille.png",
+"id": "Camille",
+"name": "Camille"
+},
+"17": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Teemo.png",
+"id": "Teemo",
+"name": "Teemo"
+},
+"202": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jhin.png",
+"id": "Jhin",
+"name": "Jhin"
+},
+"22": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ashe.png",
+"id": "Ashe",
+"name": "Ashe"
+},
+"222": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jinx.png",
+"id": "Jinx",
+"name": "Jinx"
+},
+"238": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Zed.png",
+"id": "Zed",
+"name": "Zed"
+},
+"24": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Jax.png",
+"id": "Jax",
+"name": "Jax"
+},
+"254": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Vi.png",
+"id": "Vi",
+"name": "Vi"
+},
+"3": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Galio.png",
+"id": "Galio",
+"name": "Galio"
+},
+"32": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Amumu.png",
+"id": "Amumu",
+"name": "Amumu"
+},
+"37": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Sona.png",
+"id": "Sona",
+"name": "Sona"
+},
+"412": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Thresh.png",
+"id": "Thresh",
+"name": "Thresh"
+},
+"45": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Veigar.png",
+"id": "Veigar",
+"name": "Veigar"
+},
+"51": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Caitlyn.png",
+"id": "Caitlyn",
+"name": "Caitlyn"
+},
+"516": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ornn.png",
+"id": "Ornn",
+"name": "Ornn"
+},
+"54": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Malphite.png",
+"id": "Malphite",
+"name": "Malphite"
+},
+"61": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Orianna.png",
+"id": "Orianna",
+"name": "Orianna"
+},
+"63": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Brand.png",
+"id": "Brand",
+"name": "Brand"
+},
+"64": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/LeeSin.png",
+"id": "LeeSin",
+"name": "Lee Sin"
+},
+"7": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Leblanc.png",
+"id": "Leblanc",
+"name": "LeBlanc"
+},
+"81": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ezreal.png",
+"id": "Ezreal",
+"name": "Ezreal"
+},
+"84": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Akali.png",
+"id": "Akali",
+"name": "Akali"
+},
+"86": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Garen.png",
+"id": "Garen",
+"name": "Garen"
+},
+"875": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Sett.png",
+"id": "Sett",
+"name": "Sett"
+},
+"89": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Leona.png",
+"id": "Leona",
+"name": "Leona"
+},
+"90": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Malzahar.png",
+"id": "Malzahar",
+"name": "Malzahar"
+},
+"99": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Lux.png",
+"id": "Lux",
+"name": "Lux"
+}
+},
+"items": {
+"1001": {
+"gold": 300,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1001.png",
+"kind": "component",
+"name": "Boots"
+},
+"1018": {
+"gold": 600,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1018.png",
+"kind": "component",
+"name": "Cloak of Agility"
+},
+"1026": {
+"gold": 850,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1026.png",
+"kind": "component",
+"name": "Blasting Wand"
+},
+"1028": {
+"gold": 400,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1028.png",
+"kind": "component",
+"name": "Ruby Crystal"
+},
+"1029": {
+"gold": 300,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1029.png",
+"kind": "component",
+"name": "Cloth Armor"
+},
+"1031": {
+"gold": 800,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1031.png",
+"kind": "component",
+"name": "Chain Vest"
+},
+"1036": {
+"gold": 350,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1036.png",
+"kind": "component",
+"name": "Long Sword"
+},
+"1037": {
+"gold": 875,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1037.png",
+"kind": "component",
+"name": "Pickaxe"
+},
+"1038": {
+"gold": 1300,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1038.png",
+"kind": "component",
+"name": "B. F. Sword"
+},
+"1042": {
+"gold": 250,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1042.png",
+"kind": "component",
+"name": "Dagger"
+},
+"1052": {
+"gold": 400,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1052.png",
+"kind": "component",
+"name": "Amplifying Tome"
+},
+"1053": {
+"gold": 900,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1053.png",
+"kind": "component",
+"name": "Vampiric Scepter"
+},
+"1054": {
+"gold": 450,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1054.png",
+"kind": "starter",
+"name": "Doran's Shield"
+},
+"1055": {
+"gold": 450,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1055.png",
+"kind": "starter",
+"name": "Doran's Blade"
+},
+"1056": {
+"gold": 400,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1056.png",
+"kind": "starter",
+"name": "Doran's Ring"
+},
+"1058": {
+"gold": 1200,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1058.png",
+"kind": "component",
+"name": "Needlessly Large Rod"
+},
+"1101": {
+"gold": 450,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1101.png",
+"kind": "starter",
+"name": "Scorchclaw Pup"
+},
+"1102": {
+"gold": 450,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1102.png",
+"kind": "starter",
+"name": "Gustwalker Hatchling"
+},
+"1103": {
+"gold": 450,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1103.png",
+"kind": "starter",
+"name": "Mosstomper Seedling"
+},
+"2003": {
+"gold": 50,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2003.png",
+"kind": "consumable",
+"name": "Health Potion"
+},
+"2055": {
+"gold": 75,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2055.png",
+"kind": "consumable",
+"name": "Control Ward"
+},
+"2065": {
+"gold": 2200,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2065.png",
+"kind": "completed",
+"name": "Shurelya's Battlesong"
+},
+"2420": {
+"gold": 1600,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2420.png",
+"kind": "component",
+"name": "Seeker's Armguard"
+},
+"2502": {
+"gold": 2800,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2502.png",
+"kind": "completed",
+"name": "Unending Despair"
+},
+"3003": {
+"gold": 2900,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3003.png",
+"kind": "completed",
+"name": "Archangel's Staff"
+},
+"3006": {
+"gold": 1100,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3006.png",
+"kind": "boots",
+"name": "Berserker's Greaves"
+},
+"3009": {
+"gold": 1000,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3009.png",
+"kind": "boots",
+"name": "Boots of Swiftness"
+},
+"3020": {
+"gold": 1100,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3020.png",
+"kind": "boots",
+"name": "Sorcerer's Shoes"
+},
+"3031": {
+"gold": 3500,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png",
+"kind": "completed",
+"name": "Infinity Edge"
+},
+"3035": {
+"gold": 1450,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3035.png",
+"kind": "component",
+"name": "Last Whisper"
+},
+"3036": {
+"gold": 3300,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3036.png",
+"kind": "completed",
+"name": "Lord Dominik's Regards"
+},
+"3040": {
+"gold": 2900,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3040.png",
+"kind": "completed",
+"name": "Seraph's Embrace"
+},
+"3044": {
+"gold": 1100,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3044.png",
+"kind": "component",
+"name": "Phage"
+},
+"3046": {
+"gold": 2650,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3046.png",
+"kind": "completed",
+"name": "Phantom Dancer"
+},
+"3047": {
+"gold": 1200,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3047.png",
+"kind": "boots",
+"name": "Plated Steelcaps"
+},
+"3053": {
+"gold": 3200,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3053.png",
+"kind": "completed",
+"name": "Sterak's Gage"
+},
+"3065": {
+"gold": 2700,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3065.png",
+"kind": "completed",
+"name": "Spirit Visage"
+},
+"3067": {
+"gold": 800,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3067.png",
+"kind": "component",
+"name": "Kindlegem"
+},
+"3068": {
+"gold": 2800,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3068.png",
+"kind": "completed",
+"name": "Sunfire Aegis"
+},
+"3070": {
+"gold": 400,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3070.png",
+"kind": "component",
+"name": "Tear of the Goddess"
+},
+"3071": {
+"gold": 3000,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3071.png",
+"kind": "completed",
+"name": "Black Cleaver"
+},
+"3072": {
+"gold": 3400,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3072.png",
+"kind": "completed",
+"name": "Bloodthirster"
+},
+"3075": {
+"gold": 2450,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3075.png",
+"kind": "completed",
+"name": "Thornmail"
+},
+"3076": {
+"gold": 800,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3076.png",
+"kind": "component",
+"name": "Bramble Vest"
+},
+"3078": {
+"gold": 3333,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3078.png",
+"kind": "completed",
+"name": "Trinity Force"
+},
+"3082": {
+"gold": 1000,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3082.png",
+"kind": "component",
+"name": "Warden's Mail"
+},
+"3084": {
+"gold": 3000,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3084.png",
+"kind": "completed",
+"name": "Heartsteel"
+},
+"3085": {
+"gold": 2650,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3085.png",
+"kind": "completed",
+"name": "Runaan's Hurricane"
+},
+"3087": {
+"gold": 3000,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3087.png",
+"kind": "completed",
+"name": "Statikk Shiv"
+},
+"3089": {
+"gold": 3500,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png",
+"kind": "completed",
+"name": "Rabadon's Deathcap"
+},
+"3094": {
+"gold": 2650,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3094.png",
+"kind": "completed",
+"name": "Rapid Firecannon"
+},
+"3100": {
+"gold": 2900,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3100.png",
+"kind": "completed",
+"name": "Lich Bane"
+},
+"3107": {
+"gold": 2300,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3107.png",
+"kind": "completed",
+"name": "Redemption"
+},
+"3108": {
+"gold": 850,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3108.png",
+"kind": "component",
+"name": "Fiendish Codex"
+},
+"3111": {
+"gold": 1250,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3111.png",
+"kind": "boots",
+"name": "Mercury's Treads"
+},
+"3116": {
+"gold": 2600,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3116.png",
+"kind": "completed",
+"name": "Rylai's Crystal Scepter"
+},
+"3118": {
+"gold": 2700,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3118.png",
+"kind": "completed",
+"name": "Malignance"
+},
+"3133": {
+"gold": 1050,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3133.png",
+"kind": "component",
+"name": "Caulfield's Warhammer"
+},
+"3134": {
+"gold": 1000,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3134.png",
+"kind": "component",
+"name": "Serrated Dirk"
+},
+"3135": {
+"gold": 3000,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3135.png",
+"kind": "completed",
+"name": "Void Staff"
+},
+"3142": {
+"gold": 2800,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3142.png",
+"kind": "completed",
+"name": "Youmuu's Ghostblade"
+},
+"3143": {
+"gold": 2700,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3143.png",
+"kind": "completed",
+"name": "Randuin's Omen"
+},
+"3152": {
+"gold": 2650,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3152.png",
+"kind": "completed",
+"name": "Hextech Rocketbelt"
+},
+"3157": {
+"gold": 3250,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3157.png",
+"kind": "completed",
+"name": "Zhonya's Hourglass"
+},
+"3158": {
+"gold": 900,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3158.png",
+"kind": "boots",
+"name": "Ionian Boots of Lucidity"
+},
+"3165": {
+"gold": 2850,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3165.png",
+"kind": "completed",
+"name": "Morellonomicon"
+},
+"3190": {
+"gold": 2200,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3190.png",
+"kind": "completed",
+"name": "Locket of the Iron Solari"
+},
+"3340": {
+"gold": 0,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3340.png",
+"kind": "trinket",
+"name": "Stealth Ward"
+},
+"3363": {
+"gold": 0,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3363.png",
+"kind": "trinket",
+"name": "Farsight Alteration"
+},
+"3364": {
+"gold": 0,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3364.png",
+"kind": "trinket",
+"name": "Oracle Lens"
+},
+"3504": {
+"gold": 2200,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3504.png",
+"kind": "completed",
+"name": "Ardent Censer"
+},
+"3802": {
+"gold": 1200,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3802.png",
+"kind": "component",
+"name": "Lost Chapter"
+},
+"3865": {
+"gold": 400,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3865.png",
+"kind": "starter",
+"name": "World Atlas"
+},
+"3866": {
+"gold": 400,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3866.png",
+"kind": "starter",
+"name": "Runic Compass"
+},
+"3867": {
+"gold": 400,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3867.png",
+"kind": "component",
+"name": "Bounty of Worlds"
+},
+"3869": {
+"gold": 400,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3869.png",
+"kind": "component",
+"name": "Celestial Opposition"
+},
+"3870": {
+"gold": 400,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3870.png",
+"kind": "component",
+"name": "Dream Maker"
+},
+"3916": {
+"gold": 800,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3916.png",
+"kind": "component",
+"name": "Oblivion Orb"
+},
+"4645": {
+"gold": 3200,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png",
+"kind": "completed",
+"name": "Shadowflame"
+},
+"4646": {
+"gold": 2800,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4646.png",
+"kind": "completed",
+"name": "Stormsurge"
+},
+"6333": {
+"gold": 3300,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6333.png",
+"kind": "completed",
+"name": "Death's Dance"
+},
+"6610": {
+"gold": 3100,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6610.png",
+"kind": "completed",
+"name": "Sundered Sky"
+},
+"6617": {
+"gold": 2200,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6617.png",
+"kind": "completed",
+"name": "Moonstone Renewer"
+},
+"6653": {
+"gold": 3000,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6653.png",
+"kind": "completed",
+"name": "Liandry's Torment"
+},
+"6655": {
+"gold": 2750,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6655.png",
+"kind": "completed",
+"name": "Luden's Echo"
+},
+"6672": {
+"gold": 3000,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6672.png",
+"kind": "completed",
+"name": "Kraken Slayer"
+},
+"6676": {
+"gold": 3000,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6676.png",
+"kind": "completed",
+"name": "The Collector"
+},
+"6692": {
+"gold": 2900,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6692.png",
+"kind": "completed",
+"name": "Eclipse"
+},
+"6694": {
+"gold": 3000,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6694.png",
+"kind": "completed",
+"name": "Serylda's Grudge"
+},
+"6699": {
+"gold": 3000,
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6699.png",
+"kind": "completed",
+"name": "Voltaic Cyclosword"
+}
+},
+"maps": {
+"11": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/map/map11.png",
+"12": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/map/map12.png",
+"30": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/map/map30.png"
+},
+"runes": {
+"8005": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/PressTheAttack/PressTheAttack.png",
+"name": "Press the Attack",
+"style": 8000
+},
+"8008": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/LethalTempo/LethalTempoTemp.png",
+"name": "Lethal Tempo",
+"style": 8000
+},
+"8009": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/PresenceOfMind/PresenceOfMind.png",
+"name": "Presence of Mind",
+"style": 8000
+},
+"8010": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/Conqueror/Conqueror.png",
+"name": "Conqueror",
+"style": 8000
+},
+"8014": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/CoupDeGrace/CoupDeGrace.png",
+"name": "Coup de Grace",
+"style": 8000
+},
+"8017": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/CutDown/CutDown.png",
+"name": "Cut Down",
+"style": 8000
+},
+"8021": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/FleetFootwork/FleetFootwork.png",
+"name": "Fleet Footwork",
+"style": 8000
+},
+"8105": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/RelentlessHunter/RelentlessHunter.png",
+"name": "Relentless Hunter",
+"style": 8100
+},
+"8106": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/UltimateHunter/UltimateHunter.png",
+"name": "Ultimate Hunter",
+"style": 8100
+},
+"8112": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/Electrocute/Electrocute.png",
+"name": "Electrocute",
+"style": 8100
+},
+"8126": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/CheapShot/CheapShot.png",
+"name": "Cheap Shot",
+"style": 8100
+},
+"8128": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/DarkHarvest/DarkHarvest.png",
+"name": "Dark Harvest",
+"style": 8100
+},
+"8135": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/TreasureHunter/TreasureHunter.png",
+"name": "Treasure Hunter",
+"style": 8100
+},
+"8137": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/SixthSense/SixthSense.png",
+"name": "Sixth Sense",
+"style": 8100
+},
+"8139": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/TasteOfBlood/GreenTerror_TasteOfBlood.png",
+"name": "Taste of Blood",
+"style": 8100
+},
+"8140": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/GrislyMementos/GrislyMementos.png",
+"name": "Grisly Mementos",
+"style": 8100
+},
+"8141": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/DeepWard/DeepWard.png",
+"name": "Deep Ward",
+"style": 8100
+},
+"8143": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/SuddenImpact/SuddenImpact.png",
+"name": "Sudden Impact",
+"style": 8100
+},
+"8210": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/Transcendence/Transcendence.png",
+"name": "Transcendence",
+"style": 8200
+},
+"8214": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/SummonAery/SummonAery.png",
+"name": "Summon Aery",
+"style": 8200
+},
+"8224": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/NullifyingOrb/Axiom_Arcanist.png",
+"name": "Axiom Arcanist",
+"style": 8200
+},
+"8226": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/ManaflowBand/ManaflowBand.png",
+"name": "Manaflow Band",
+"style": 8200
+},
+"8229": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/ArcaneComet/ArcaneComet.png",
+"name": "Arcane Comet",
+"style": 8200
+},
+"8230": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/PhaseRush/StormraidersSurgeRuneIcon2.png",
+"name": "Stormraider's Surge",
+"style": 8200
+},
+"8232": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/Waterwalking/Waterwalking.png",
+"name": "Waterwalking",
+"style": 8200
+},
+"8233": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/AbsoluteFocus/AbsoluteFocus.png",
+"name": "Absolute Focus",
+"style": 8200
+},
+"8234": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/Celerity/CelerityTemp.png",
+"name": "Celerity",
+"style": 8200
+},
+"8236": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/GatheringStorm/GatheringStorm.png",
+"name": "Gathering Storm",
+"style": 8200
+},
+"8237": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/Scorch/Scorch.png",
+"name": "Scorch",
+"style": 8200
+},
+"8242": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/Unflinching/Unflinching.png",
+"name": "Unflinching",
+"style": 8400
+},
+"8275": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/NimbusCloak/6361.png",
+"name": "Nimbus Cloak",
+"style": 8200
+},
+"8299": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/LastStand/LastStand.png",
+"name": "Last Stand",
+"style": 8000
+},
+"8304": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Inspiration/MagicalFootwear/MagicalFootwear.png",
+"name": "Magical Footwear",
+"style": 8300
+},
+"8306": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Inspiration/HextechFlashtraption/HextechFlashtraption.png",
+"name": "Hextech Flashtraption",
+"style": 8300
+},
+"8313": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Inspiration/PerfectTiming/AlchemistCabinet.png",
+"name": "Triple Tonic",
+"style": 8300
+},
+"8316": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Inspiration/JackOfAllTrades/JackofAllTrades2.png",
+"name": "Jack Of All Trades",
+"style": 8300
+},
+"8321": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Inspiration/CashBack/CashBack2.png",
+"name": "Cash Back",
+"style": 8300
+},
+"8345": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Inspiration/BiscuitDelivery/BiscuitDelivery.png",
+"name": "Biscuit Delivery",
+"style": 8300
+},
+"8347": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Inspiration/CosmicInsight/CosmicInsight.png",
+"name": "Cosmic Insight",
+"style": 8300
+},
+"8351": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Inspiration/GlacialAugment/GlacialAugment.png",
+"name": "Glacial Augment",
+"style": 8300
+},
+"8352": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Inspiration/TimeWarpTonic/TimeWarpTonic.png",
+"name": "Time Warp Tonic",
+"style": 8300
+},
+"8360": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Inspiration/UnsealedSpellbook/UnsealedSpellbook.png",
+"name": "Unsealed Spellbook",
+"style": 8300
+},
+"8369": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Inspiration/FirstStrike/FirstStrike.png",
+"name": "First Strike",
+"style": 8300
+},
+"8401": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/MirrorShell/MirrorShell.png",
+"name": "Shield Bash",
+"style": 8400
+},
+"8410": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/ApproachVelocity/ApproachVelocity.png",
+"name": "Approach Velocity",
+"style": 8300
+},
+"8429": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/Conditioning/Conditioning.png",
+"name": "Conditioning",
+"style": 8400
+},
+"8437": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/GraspOfTheUndying/GraspOfTheUndying.png",
+"name": "Grasp of the Undying",
+"style": 8400
+},
+"8439": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/VeteranAftershock/VeteranAftershock.png",
+"name": "Aftershock",
+"style": 8400
+},
+"8444": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/SecondWind/SecondWind.png",
+"name": "Second Wind",
+"style": 8400
+},
+"8446": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/Demolish/Demolish.png",
+"name": "Demolish",
+"style": 8400
+},
+"8451": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/Overgrowth/Overgrowth.png",
+"name": "Overgrowth",
+"style": 8400
+},
+"8453": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/Revitalize/Revitalize.png",
+"name": "Revitalize",
+"style": 8400
+},
+"8463": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/FontOfLife/FontOfLife.png",
+"name": "Font of Life",
+"style": 8400
+},
+"8465": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/Guardian/Guardian.png",
+"name": "Guardian",
+"style": 8400
+},
+"8473": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Resolve/BonePlating/BonePlating.png",
+"name": "Bone Plating",
+"style": 8400
+},
+"8992": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Sorcery/DeathfireTouch/DEATHFIRE_TOUCH_KEYSTONE.png",
+"name": "Deathfire Touch",
+"style": 8200
+},
+"9101": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/AbsorbLife/AbsorbLife.png",
+"name": "Absorb Life",
+"style": 8000
+},
+"9103": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/LegendBloodline/LegendBloodline.png",
+"name": "Legend: Bloodline",
+"style": 8000
+},
+"9104": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/LegendAlacrity/LegendAlacrity.png",
+"name": "Legend: Alacrity",
+"style": 8000
+},
+"9105": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/LegendHaste/LegendHaste.png",
+"name": "Legend: Haste",
+"style": 8000
+},
+"9111": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Precision/Triumph.png",
+"name": "Triumph",
+"style": 8000
+},
+"9923": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/HailOfBlades/HailOfBlades.png",
+"name": "Hail of Blades",
+"style": 8100
+}
+},
+"spells": {
+"1": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerBoost.png",
+"name": "Cleanse"
+},
+"11": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerSmite.png",
+"name": "Smite"
+},
+"12": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerTeleport.png",
+"name": "Teleport"
+},
+"14": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerDot.png",
+"name": "Ignite"
+},
+"21": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerBarrier.png",
+"name": "Barrier"
+},
+"3": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerExhaust.png",
+"name": "Exhaust"
+},
+"32": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerSnowball.png",
+"name": "Mark"
+},
+"4": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerFlash.png",
+"name": "Flash"
+},
+"6": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerHaste.png",
+"name": "Ghost"
+},
+"7": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerHeal.png",
+"name": "Heal"
+}
+},
+"styles": {
+"8000": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/7201_Precision.png",
+"name": "Precision"
+},
+"8100": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/7200_Domination.png",
+"name": "Domination"
+},
+"8200": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/7202_Sorcery.png",
+"name": "Sorcery"
+},
+"8300": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/7203_Whimsy.png",
+"name": "Inspiration"
+},
+"8400": {
+"icon": "https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/7204_Resolve.png",
+"name": "Resolve"
+}
+},
+"v": 1,
+"version": "16.24.1"
+}

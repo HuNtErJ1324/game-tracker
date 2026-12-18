@@ -309,9 +309,8 @@ def _add(game, video, caption, query="", topic=""):
 # ---------------- a refresh ----------------
 
 def _competitive(game):
-    from .coach import COMPETITIVE
-    from .integrations import all_integrations
-    return any(i.key in COMPETITIVE and i.applies(game) for i in all_integrations())
+    from . import games
+    return games.is_competitive(game)
 
 
 def refresh(game, urls=None):
@@ -339,7 +338,7 @@ def refresh(game, urls=None):
 
 
 def _refresh(game, urls):
-    gid, seen = game["id"], db.kb_seen(game["id"])
+    seen = db.kb_seen(game["id"])
     picks = []
     if urls:
         ids = [v for v in (video_id(u) for u in urls) if v]

@@ -1,13 +1,17 @@
 """Short video evidence for the death reviews, recorded by the NVIDIA App (gaming-PC side).
 
-The NVIDIA App runs a local MCP server (127.0.0.1:13508, loopback only, needs the In-Game Overlay on). Through it:
-- VALORANT: a recording starts when a match starts and stops when it ends (match state comes from the Riot client's
-  own presence). After the match syncs, each death's last seconds are cut from it using the clock offset that lining
-  up your kills with your clicks gives (inputs.align).
-- CS2: an Instant Replay is saved the moment Game State Integration shows you died.
+The NVIDIA App runs a local MCP server (127.0.0.1:13508, loopback only, needs the In-Game Overlay on). Through it
+a game plugin gets video one of two ways:
+- Whole matches (VALORANT): a recording starts when the plugin's `recording_state` says a match started and stops
+  when it ended. After the match syncs, the plugin calls `attach_match` with when each death happened, and its last
+  seconds are cut from the recording.
+- Instant Replays (CS2): the plugin calls `save_death_replay` the moment it sees you die.
 
 From each death the tracker keeps six small frames, cropped to the crosshair area, the minimap and the kill feed, plus
-(VALORANT) the combat report as it shows during the next round's buy phase, and deletes the video. Only those frames leave the PC. Nothing here reads game memory or sends input to a game.
+(where the game has one) the combat report, and deletes the video. Only those frames leave the PC. Where those HUD
+regions are is the plugin's knowledge: it passes a layout, {"minimap": region, "feed": region, "report": region},
+each region (edge, distance from that edge, top, width, height) in units of the frame height. Nothing here reads
+game memory or sends input to a game.
 """
 import base64
 import collections
@@ -32,24 +36,11 @@ MCP_URL = "http://127.0.0.1:13508/mcp"
 CAPTURE_DIR = os.path.join(DATA_DIR, "capture")
 STATE_PATH = os.path.join(CAPTURE_DIR, "state.json")
 OUTBOX = os.path.join(CAPTURE_DIR, "outbox")  # frames waiting for the server, one folder per match
-VALORANT, CS2 = "riot:valorant", "steam:730"
 BEFORE = (5.0, 3.8, 2.7, 1.7, 0.9, 0.2)  # seconds before the death for each frame
-GSI_LAG = 0.3       # CS2 reports a death up to ~0.6 s late (throttle + buffer in the GSI cfg)
 MIN_FREE_GB = 25    # a 40-minute match recorded at 1440p60 came to 8.5 GB
 KEEP_HOURS = 12     # a match recording no synced match claimed by then is deleted
-VAL_SKIP_QUEUES = {"deathmatch", "hurm", "ggteam"}  # no rounds, so no death reviews
-VAL_SKIP_FLOWS = {"ShootingRange", "NewPlayerExperience", "ReplayNewPlayerExperience"}
-CS2_MODES = {"competitive", "premier", "scrimcomp2v2", "casual"}
-# HUD regions in units of the frame height (the HUD scales with height and hugs the corners, so this holds for
-# 16:9, 16:10 and ultrawide): (edge, distance from that edge, top, width, height).
-LAYOUT = {  # VALORANT checked against a real 1440p recording; CS2 not yet
-    VALORANT: {"minimap": ("left", 0.0, 0.0, 0.46, 0.47), "feed": ("right", 0.52, 0.075, 0.52, 0.19),
-               "report": ("right", 0.39, 0.14, 0.39, 0.72)},  # combat report: centred on the screen, grows both ways
-    CS2: {"minimap": ("left", 0.0, 0.0, 0.34, 0.34), "feed": ("right", 0.52, 0.06, 0.52, 0.22)},
-}
 OUT_W, TOP_H, ROW_H = 768, 432, 220  # crosshair area on top (768x432), minimap and kill feed side by side below
 REPORT_H = 800       # the combat report crop is scaled to this height (hit counts stay readable)
-REPORT_LEAD = 25.0   # grab it this long before the next round's barriers drop: a few seconds into its buy phase
 
 _instance = None
 _outbox_lock = threading.Lock()
@@ -207,30 +198,29 @@ def _even(v, low=2):
 
 
 def _crop(spec, w, h):
-    """A LAYOUT region as pixels (w, h, x, y) for a w x h video."""
+    """A HUD region as pixels (w, h, x, y) for a w x h video."""
     edge, x, y, cw, ch = spec
     cw, ch = min(cw * h, w), min(ch * h, h - y * h)
     left = x * h if edge == "left" else w - x * h
     return _even(cw), _even(ch), _even(max(0, min(left, w - cw)), 0), _even(y * h, 0)
 
 
-def regions(game, w, h):
+def regions(hud, w, h):
     """Pixel crops (w, h, x, y) for the crosshair area, minimap and kill feed, and the scaled row sizes below."""
     crop = lambda spec: _crop(spec, w, h)
     ch = _even(h * 0.5)
     cw = _even(min(w, ch * 16 / 9))
     center = (cw, ch, _even((w - cw) / 2, 0), _even((h - ch) / 2, 0))
-    lay = LAYOUT[game]
-    mm, kf = crop(lay["minimap"]), crop(lay["feed"])
+    mm, kf = crop(hud["minimap"]), crop(hud["feed"])
     row = _even(min(ROW_H, OUT_W / (mm[0] / mm[1] + kf[0] / kf[1])))
     return center, mm, kf, row, _even(mm[0] * row / mm[1]), _even(kf[0] * row / kf[1])
 
 
-def extract(path, times, game, out_dir):
+def extract(path, times, hud, out_dir):
     """One JPEG per time (seconds into the video) in out_dir: the crosshair area on top, minimap and kill feed below.
     Returns a path per time, None where that frame failed."""
     dur, (w, h) = probe(path)
-    (cw, ch, cx, cy), (mw, mh, mx, my), (fw, fh, fx, fy), row, mw2, fw2 = regions(game, w, h)
+    (cw, ch, cx, cy), (mw, mh, mx, my), (fw, fh, fx, fy), row, mw2, fw2 = regions(hud, w, h)
     args = [ffmpeg(), "-hide_banner", "-loglevel", "error", "-y"]
     for t in times:
         args += ["-ss", f"{max(0.0, min(t, dur - 0.1)):.3f}", "-i", path]
@@ -250,9 +240,9 @@ def extract(path, times, game, out_dir):
     return [o if os.path.exists(o) and os.path.getsize(o) > 0 else None for o in outs]
 
 
-def extract_report(path, t, game, out):
-    """The combat report panel t seconds into the video as one JPEG at out, or None (no layout, or ffmpeg failed)."""
-    spec = LAYOUT[game].get("report")
+def extract_report(path, t, hud, out):
+    """The combat report panel t seconds into the video as one JPEG at out, or None (no such region, or ffmpeg failed)."""
+    spec = hud.get("report")
     if not spec:
         return None
     dur, (w, h) = probe(path)
@@ -476,7 +466,9 @@ class Capture:
         self.refresh_status()
 
     # -- called every agent tick --
-    def tick(self, active_games):
+    def tick(self, recordable):
+        """recordable: {game id: its plugin's recording_state()} for every running game that is recorded match by
+        match. A state of None means the plugin can't tell right now: nothing changes for that game."""
         now = time.time()
         if not self.enabled:
             return
@@ -486,21 +478,20 @@ class Capture:
             self._pruned_at = now
             self._prune()
         rec = self.state.get("rec")
-        if VALORANT in active_games:
-            from .integrations.valorant import match_state
-            st = match_state()
+        if rec and rec["game"] not in recordable:
+            return self._stop_recording()  # its game closed
+        for game, st in recordable.items():
             if st is None:
-                return  # can't tell right now; change nothing
-            in_match = st["loop"] == "INGAME" and st["queue"] not in VAL_SKIP_QUEUES and st["flow"] not in VAL_SKIP_FLOWS
-            if in_match and not rec:
-                self._start_recording(VALORANT, st)
-            elif rec and rec["game"] == VALORANT and st["loop"] != "INGAME":
+                continue
+            if st["record"] and not rec:
+                self._start_recording(game, st)
+                rec = self.state.get("rec")
+            elif rec and rec["game"] == game and not st["in_match"]:
                 self._stop_recording()
-        elif rec and rec["game"] == VALORANT:
-            self._stop_recording()
+                rec = None
 
     def _start_recording(self, game, st):
-        rec = {"game": game, "ours": False, "t_req": time.time(), "queue": st.get("queue"), "map": st.get("map")}
+        rec = {"game": game, "ours": False, "t_req": time.time(), **(st.get("info") or {})}
         try:
             status = self.nv.call("nvapp_overlay_get_status")
             free = shutil.disk_usage(save_dir()).free / 1e9
@@ -512,7 +503,7 @@ class Capture:
                 rec["t_req"] = time.time()
                 self.nv.call("nvapp_overlay_capture", action="toggle_recording", enable=True)
                 rec.update(ours=True, t_ack=time.time())
-                self._event(f"Recording a VALORANT {st.get('queue') or 'custom'} match")
+                self._event(f"Recording a {st.get('label') or 'match'}")
         except NvError as e:
             self._event(f"Couldn't start recording: {e}")
         self.state["rec"] = rec  # remembered either way, so it isn't retried every few seconds
@@ -575,23 +566,24 @@ class Capture:
                     shutil.rmtree(e.path, ignore_errors=True)
         self._save()
 
-    def _frames(self, path, game, match_id, round_n, times, report_t=None):
+    def _frames(self, path, game, hud, match_id, round_n, times, report_t=None):
         """Cut a death's frames (and its combat report, at report_t seconds into the video) into the outbox.
         Returns (frames cut, whether the report was)."""
         with tempfile.TemporaryDirectory(dir=CAPTURE_DIR) as tmp:
-            outs = extract(path, times, game, tmp)
+            outs = extract(path, times, hud, tmp)
             got = [(b, p) for b, p in zip(BEFORE, outs) if p]
-            report = extract_report(path, report_t, game, os.path.join(tmp, "report.jpg")) if report_t is not None else None
+            report = extract_report(path, report_t, hud, os.path.join(tmp, "report.jpg")) if report_t is not None else None
             if got:
                 outbox_put(match_id, game, round_n, [b for b, _ in got], [p for _, p in got], report)
             return len(got), bool(got and report)
 
-    # -- VALORANT: called from the match sync --
-    def attach_match(self, game, match_id, t0, t1, deaths, reports=None):
+    # -- whole-match recordings: called by the game's plugin once the match has synced --
+    def attach_match(self, game, match_id, t0, t1, deaths, reports=None, *, hud, label):
         """Cut frames for a synced match's deaths from its recording, then delete the recording.
 
         deaths: [(round index, PC time of death)], or None when the match couldn't be lined up with the PC clock.
         reports: {round index: PC time to grab that death's combat report} (in the next round's buy phase).
+        hud: the game's HUD layout (see the module docstring); label: the game's name for the event log.
         Returns a small summary for the match record, {"status": "pending"} while its recording is still being saved,
         or None when no recording covers the match."""
         rec = self.state.get("rec")
@@ -606,7 +598,7 @@ class Capture:
         clip = max(clips, key=overlap)
         n = nrep = 0
         if deaths is None:
-            self._event("A recorded VALORANT match couldn't be lined up with the PC clock (too few kills or no "
+            self._event(f"A recorded {label} match couldn't be lined up with the PC clock (too few kills or no "
                         "input data), so no frames were cut")
         else:
             for rn, t in deaths:
@@ -614,27 +606,30 @@ class Capture:
                     rt = (reports or {}).get(rn)
                     rt = rt - clip["start"] if rt is not None and clip["start"] <= rt <= clip["end"] else None
                     try:
-                        got, rep = self._frames(clip["path"], game, match_id, rn, [t - b - clip["start"] for b in BEFORE], rt)
+                        got, rep = self._frames(clip["path"], game, hud, match_id, rn,
+                                                [t - b - clip["start"] for b in BEFORE], rt)
                         n, nrep = n + bool(got), nrep + rep
                     except Exception as e:
                         print(f"[capture] frames for round {rn + 1} failed: {type(e).__name__}: {e}")
-            self._event(f"VALORANT: frames for {n} of {len(deaths)} deaths, {nrep} with the combat report; recording deleted")
+            self._event(f"{label}: frames for {n} of {len(deaths)} deaths, {nrep} with the combat report; recording deleted")
         _delete_video(clip["path"])
         self.state["clips"] = [c for c in self.state["clips"] if c is not clip]
         self._save()
         return {"status": "ok" if deaths is not None else "not_aligned", "deaths": n}
 
-    # -- CS2: called from Game State Integration --
-    def on_cs2_death(self, match_id, round_n, t, mode):
-        if not self.enabled or mode not in CS2_MODES:
+    # -- Instant Replays: called by the game's plugin the moment it sees a death --
+    def save_death_replay(self, game, match_id, round_n, t, *, hud, label):
+        """Save the Instant Replay covering a death at PC time t, and cut its frames in the background."""
+        if not self.enabled:
             return
-        threading.Thread(target=self._save_replay, args=(match_id, round_n, t - GSI_LAG), daemon=True).start()
+        job = {"game": game, "match_id": match_id, "round": round_n, "t": t, "hud": hud, "label": label}
+        threading.Thread(target=self._save_replay, args=(job,), daemon=True).start()
 
-    def _save_replay(self, match_id, round_n, t):
+    def _save_replay(self, job):
         if self.status.get("instant_replay") is not True:
             self.refresh_status()
             if self.status.get("instant_replay") is not True:
-                self._event(f"CS2 round {round_n + 1} death not saved: Instant Replay is off")
+                self._event(f"{job['label']} round {job['round'] + 1} death not saved: Instant Replay is off")
                 return
         t_req = time.time()
         try:
@@ -642,18 +637,19 @@ class Capture:
         except NvError as e:
             self._event(f"Couldn't save an Instant Replay: {e}")
             return
-        self.jobs.put(("replay", {"match_id": match_id, "round": round_n, "t": t, "t_req": t_req}))
+        self.jobs.put(("replay", {**job, "t_req": t_req}))
 
     def _replay(self, job):
         path = find_video(job["t_req"] - 1, replay=True, claimed=self.claimed, timeout=60)
         if not path:
-            self._event(f"CS2 round {job['round'] + 1}: the Instant Replay didn't show up in the NVIDIA save folder")
+            self._event(f"{job['label']} round {job['round'] + 1}: the Instant Replay didn't show up in the NVIDIA save folder")
             return
         self.claimed.add(path)
         try:
             dur, _ = probe(path)
             death = dur - (job["t_req"] - job["t"])  # the replay ends when it was saved
-            n = self._frames(path, CS2, job["match_id"], job["round"], [death - b for b in BEFORE])[0] if death > 1 else 0
-            self._event(f"CS2 round {job['round'] + 1}: {n} frames saved; replay deleted")
+            n = (self._frames(path, job["game"], job["hud"], job["match_id"], job["round"], [death - b for b in BEFORE])[0]
+                 if death > 1 else 0)
+            self._event(f"{job['label']} round {job['round'] + 1}: {n} frames saved; replay deleted")
         finally:
             _delete_video(path)

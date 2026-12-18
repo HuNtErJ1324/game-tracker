@@ -14,9 +14,8 @@ import shutil
 import threading
 import time
 
-from . import config, db
+from . import config, db, games
 
-GAMES = ("riot:valorant", "steam:730")
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS death_reviews (
     match_id TEXT, round_n INTEGER, game_id TEXT, tags TEXT, verdict TEXT, fix TEXT, model TEXT, ts REAL,
@@ -65,6 +64,12 @@ _lock = threading.Lock()
 _running = set()
 
 
+def supports(gid):
+    """Whether the game's plugin produces the per-death facts all of this works from."""
+    plugin = games.for_game_id(gid)
+    return bool(plugin and plugin.death_reviews)
+
+
 def init():
     with db.connect() as con:
         con.executescript(SCHEMA)
@@ -85,8 +90,8 @@ def _frame_dir(match_id):
 
 def save_frames(match_id, game_id, round_n, before, images, report=None):
     """Frames from the seconds before one death (base64 JPEGs, oldest first), and optionally the game's combat report
-    for it (VALORANT, from the next round's buy phase), sent by the PC agent."""
-    if game_id not in GAMES or not isinstance(round_n, int) or not 0 <= round_n < 100 or not match_id:
+    for it (from the next round's buy phase, where the game has one), sent by the PC agent."""
+    if not supports(game_id) or not isinstance(round_n, int) or not 0 <= round_n < 100 or not match_id:
         raise ValueError("bad frames")
     imgs = [base64.b64decode(x) for x in images[:8]]
     rep = base64.b64decode(report) if report else None
@@ -142,7 +147,8 @@ def frames(match_id, paths=False):
 
 
 def frames_for(m, paths=False):
-    """A match's frames. A CS2 demo finds the ones captured live under the live-tracked copy it replaced."""
+    """A match's frames. A record that replaced an earlier one of the same match (`merged_from`, e.g. a CS2 demo
+    replacing its live-tracked copy) finds the frames captured under the earlier id."""
     return frames(m.get("_id"), paths) or (frames(m["merged_from"], paths) if m.get("merged_from") else {})
 
 
@@ -156,7 +162,7 @@ def frame_file(folder, name):
 # ---------------- habit metrics ----------------
 
 def _death_rounds(m):
-    if m.get("round_based") is False or m.get("source") == "gsi":
+    if m.get("round_based") is False:
         return []
     return [r for r in m.get("rounds") or [] if r.get("death") and r["death"].get("facts")]
 
@@ -375,7 +381,7 @@ def review_match(gid, m):
     key = config.get("anthropic_api_key")
     if not key:
         raise RuntimeError("Add your Claude API key in Settings first.")
-    game = "VALORANT" if gid == "riot:valorant" else "Counter-Strike 2"
+    game = games.for_game_id(gid).name
     act = [HABIT[f["habit"]]["label"] for f in focus(gid)]
     fr = frames_for(m, paths=True)
     with_video = [r for r in rows if fr.get(r["n"])]
@@ -490,7 +496,7 @@ def set_feedback(match_id, round_n, value):
 # ---------------- reading it back ----------------
 
 def summary(gid, full=False):
-    if gid not in GAMES:
+    if not supports(gid):
         return None
     ms = _matches(gid)
     table = habit_table(gid, ms)
@@ -537,7 +543,7 @@ def recent_reviews(gid, ms=None, limit=60):
 
 
 def coach_context(gid):
-    if gid not in GAMES:
+    if not supports(gid):
         return ""
     s = summary(gid)
     if not s or not (s["focus"] or s["habits"]):

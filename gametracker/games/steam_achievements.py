@@ -3,13 +3,13 @@
 Achievements are the best generic signal of story progress, so the Claude coach leans on them.
 Global unlock percentages (no key needed) show which locked ones most players reach next.
 """
-import os
 import time
 
 import requests
 
-from .. import db, net, vdf
-from . import Integration
+from .. import db, net
+from .base import GamePlugin
+from .providers import steam
 
 ICON_URL = "https://cdn.akamai.steamstatic.com/steamcommunity/public/images/apps/{appid}/{icon}"
 WEBAPI = "https://api.steampowered.com/ISteamUserStats"
@@ -22,20 +22,12 @@ def _text(d):
 
 
 def _local(appid):
-    from .. import detect  # Windows-only module; imported here so the server never needs it
-    root = detect.steam_root()
-    _, account = detect.steam_active_account()
-    if not root or not account:
+    if not steam.active_account()[1]:
         return None
-    stats_dir = os.path.join(root, "appcache", "stats")
-    try:
-        schema = next(iter(vdf.load_binary(os.path.join(stats_dir, f"UserGameStatsSchema_{appid}.bin")).values()))
-    except (OSError, StopIteration, ValueError):
+    schema = steam.stats_schema(appid)
+    if schema is None:
         return None
-    try:
-        user = vdf.load_binary(os.path.join(stats_dir, f"UserGameStats_{account}_{appid}.bin")).get("cache", {})
-    except (OSError, ValueError):
-        user = {}
+    user = steam.user_stats(appid) or {}
     out = []
     for stat_id, stat in (schema.get("stats") or {}).items():
         if not isinstance(stat, dict) or "bits" not in stat:
@@ -70,10 +62,15 @@ def _webapi(appid, key, steamid):
     return out
 
 
-class SteamAchievements(Integration):
+class SteamAchievements(GamePlugin):
+    """Every Steam game gets this one; it has no game of its own."""
+
     key = "achievements"
     title = "Achievements & progress"
+    order = 900  # after a game's own panels
     sync_delays = (20,)
+    data_notes = ("Snapshot kind `achievements` (any Steam game): list with name/desc/hidden/achieved/unlock_ts/pct "
+                  "(pct = share of all players who have it).")
 
     def applies(self, game):
         return game.get("source") == "steam"
@@ -83,8 +80,7 @@ class SteamAchievements(Integration):
         achs = _local(appid)
         key = sink.settings.get("steam_api_key")
         if not achs and key:
-            from .. import detect
-            steamid, _ = detect.steam_active_account()
+            steamid, _ = steam.active_account()
             try:
                 achs = _webapi(appid, key, steamid)
             except requests.RequestException as e:
@@ -108,7 +104,7 @@ class SteamAchievements(Integration):
 
     # ---------- dashboard ----------
 
-    def panel(self, game):
+    def panel(self, game, mode=None):
         p = {"title": self.title, "tiles": [], "tables": [], "notes": []}
         snap = db.latest_snapshot(game["id"], "achievements")
         if not snap:
@@ -146,3 +142,6 @@ class SteamAchievements(Integration):
         return (f"Steam achievements: {d['unlocked']}/{d['total']} unlocked.\n"
                 "Unlocked, oldest first:\n" + "\n".join(line(a, True) for a in got) +
                 "\n\nStill locked, most common first:\n" + "\n".join(line(a, False) for a in locked))
+
+
+PLUGIN = SteamAchievements()

@@ -10,7 +10,7 @@ from urllib.parse import quote
 import requests
 
 from .. import db, net
-from . import Integration, fmt_duration
+from .base import GamePlugin, fmt_duration
 
 BASE = "https://overfast-api.tekrop.fr"
 ROLES = ("tank", "damage", "support", "open")
@@ -180,14 +180,20 @@ def _hero_cell(heroes, k):
     return {"text": heroes.get(k, {}).get("name", k), "icon": heroes.get(k, {}).get("portrait")}
 
 
-class Overwatch(Integration):
+class Overwatch(GamePlugin):
     key = "overwatch"
     title = "Overwatch career"
+    name = "Overwatch"
+    competitive = True
+    data_notes = ("Snapshot kinds: `ow` (Overwatch career: ranks, per-mode/role/hero stats; diff consecutive snapshots to see "
+                  "what changed in a session), `ow_career` (Overwatch detailed career stats: {comp, qp} -> hero key (or "
+                  "\"all-heroes\") -> category (combat, best, average, assists, game, hero_specific, match_awards) -> stat; "
+                  "accuracy is a percentage, times are seconds).")
     sync_on_start = True
     sync_while_playing = True
     sync_delays = (60, 900, 2700)
 
-    def applies(self, game):
+    def applies(self, game):  # by name: it's on Battle.net and on Steam
         return "overwatch" in (game.get("name") or "").lower()
 
     def sync(self, game, sink):
@@ -570,3 +576,6 @@ class Overwatch(Integration):
         if delta:
             lines.append(f"Last session change: {delta}")
         return "\n".join(lines)
+
+
+PLUGIN = Overwatch()

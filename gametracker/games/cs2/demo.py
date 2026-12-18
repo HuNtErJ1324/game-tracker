@@ -10,10 +10,13 @@ import os
 import re
 import time
 
-from . import net
+from ... import net
+from .common import cfg_dir
 
 AWPY_RELEASES = "https://api.github.com/repos/pnxenopoulos/awpy-data/releases/latest"
 TICKRATE = 64
+MATCH_VERSION = 1  # of the match record: a higher one replaces the stored match
+READ_VERSION = 2   # raised to read demos again that were already read (2: movement for the round replay)
 NADES = {"smokegrenade_detonate": "smoke", "flashbang_detonate": "flash", "hegrenade_detonate": "he",
          "inferno_startburn": "molotov"}
 # round_end "reason" is Valve's numeric RoundEndReason; older demos used text codes.
@@ -152,6 +155,7 @@ class NotInDemo(ValueError):
 
 
 def parse(path, my_steamid, maps=None):
+    """(the match record, everyone's movement for the round replay or None)."""
     from demoparser2 import DemoParser  # agent-only dependency
 
     me = str(my_steamid)
@@ -299,8 +303,8 @@ def parse(path, my_steamid, maps=None):
     me_row = next((s for s in scoreboard if s["me"]), {})
     info_time = _info_matchtime(path)
     shots = _improvement_facts(p, me, rounds, my_deaths, (windows[0][0], ends[-1]["tick"]))
-    return {
-        "v": 1, "source": "demo", "demo": os.path.basename(path), "shots": shots,
+    match = {
+        "v": MATCH_VERSION, "source": "demo", "demo": os.path.basename(path), "shots": shots,
         "start": info_time or os.path.getmtime(path), "start_exact": bool(info_time),
         "length_sec": round((ends[-1]["tick"] - windows[0][0]) / TICKRATE),
         "map": _pretty(mraw), "map_raw": mraw,
@@ -314,6 +318,13 @@ def parse(path, my_steamid, maps=None):
         "adr": round(my_damage / max(1, len(rounds))), "hs_pct": round(100 * hs / nkills, 1) if nkills else None,
         "rounds": rounds, "scoreboard": scoreboard,
     }
+    try:
+        from . import tracks
+        moves = tracks.build(p, me, windows, spot, md.get("scale"), ev["player_death"], rounds)
+    except Exception as e:  # the match is still worth having without its replay
+        print(f"[cs2] couldn't read the movement in {os.path.basename(path)}: {type(e).__name__}: {e}")
+        moves = None
+    return match, moves
 
 
 GUNLESS = ("knife", "bayonet", "grenade", "flashbang", "molotov", "incgrenade", "decoy", "c4", "taser")
@@ -408,8 +419,7 @@ def _pretty(raw):
 # ---------------- watching for new demos ----------------
 
 def demo_dirs():
-    from .integrations.cs2 import _cfg_dir
-    cfg = _cfg_dir()
+    cfg = cfg_dir()
     if not cfg:
         return []
     csgo = os.path.dirname(cfg)
@@ -417,12 +427,14 @@ def demo_dirs():
 
 
 def pending(state_path, limit=3):
-    """Demos not processed yet (oldest first)."""
+    """Demos not processed yet (oldest first), and the ids of those that were."""
     try:
         with open(state_path, encoding="utf-8") as f:
-            done = set(json.load(f))
+            state = json.load(f)
     except (OSError, ValueError):
-        done = set()
+        state = None
+    # A list from before READ_VERSION existed, or from an older reader: everything on disk is read again.
+    done = set(state.get("done") or []) if isinstance(state, dict) and state.get("v") == READ_VERSION else set()
     found = []
     for d in demo_dirs():
         for name in os.listdir(d):
@@ -436,4 +448,4 @@ def pending(state_path, limit=3):
 def mark_done(state_path, done, ids):
     done |= set(ids)
     with open(state_path, "w", encoding="utf-8") as f:
-        json.dump(sorted(done), f)
+        json.dump({"v": READ_VERSION, "done": sorted(done)}, f)

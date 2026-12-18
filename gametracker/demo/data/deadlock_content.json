@@ -1,0 +1,1615 @@
+{
+"heroes": {
+"1": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/inferno_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/inferno_mm.png",
+"name": "Infernus"
+},
+"10": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/chrono_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/chrono_mm.png",
+"name": "Paradox"
+},
+"11": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/sumo_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/sumo_mm.png",
+"name": "Dynamo"
+},
+"12": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/kelvin_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/kelvin_mm.png",
+"name": "Kelvin"
+},
+"13": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/haze_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/haze_mm.png",
+"name": "Haze"
+},
+"14": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/astro_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/astro_mm.png",
+"name": "Holliday"
+},
+"15": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/bebop_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/bebop_mm.png",
+"name": "Bebop"
+},
+"16": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/nano_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/nano_mm.png",
+"name": "Calico"
+},
+"17": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/archer_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/archer_mm.png",
+"name": "Grey Talon"
+},
+"18": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/digger_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/digger_mm.png",
+"name": "Mo & Krill"
+},
+"19": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/shiv_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/shiv_mm.png",
+"name": "Shiv"
+},
+"2": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/gigawatt_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/gigawatt_mm.png",
+"name": "Seven"
+},
+"20": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/tengu_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/tengu_mm.png",
+"name": "Ivy"
+},
+"25": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/warden_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/warden_mm.png",
+"name": "Warden"
+},
+"27": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/yamato_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/yamato_mm.png",
+"name": "Yamato"
+},
+"3": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/hornet_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/hornet_mm.png",
+"name": "Vindicta"
+},
+"31": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/lash_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/lash_mm.png",
+"name": "Lash"
+},
+"35": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/viscous_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/viscous_mm.png",
+"name": "Viscous"
+},
+"4": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/spectre_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/spectre_mm.png",
+"name": "Lady Geist"
+},
+"50": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/synth_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/synth_mm.png",
+"name": "Pocket"
+},
+"52": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/mirage_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/mirage_mm.png",
+"name": "Mirage"
+},
+"58": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/kali_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/kali_mm.png",
+"name": "Vyper"
+},
+"6": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/bull_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/bull_mm.png",
+"name": "Abrams"
+},
+"60": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/magician_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/magician_mm.png",
+"name": "Sinclair"
+},
+"7": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/wraith_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/wraith_mm.png",
+"name": "Wraith"
+},
+"8": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/engineer_sm.png",
+"mm": "https://assets-bucket.deadlock-api.com/assets-api-res/images/heroes/engineer_mm.png",
+"name": "McGinnis"
+}
+},
+"items": {
+"1009965641": {
+"cost": 800,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/monster_rounds.png",
+"name": "Monster Rounds",
+"slot": "weapon",
+"tier": 1,
+"type": "upgrade"
+},
+"1047818222": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/debuff_reducer.png",
+"name": "Debuff Reducer",
+"slot": "vitality",
+"tier": 2,
+"type": "upgrade"
+},
+"1055679805": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/vampiric_burst.png",
+"name": "Vampiric Burst",
+"slot": "vitality",
+"tier": 4,
+"type": "upgrade"
+},
+"1065103387": {
+"cost": null,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/giga_ball.png",
+"name": "Lightning Ball",
+"slot": null,
+"tier": null,
+"type": "ability"
+},
+"1074714947": {
+"cost": null,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/giga_static.png",
+"name": "Static Charge",
+"slot": null,
+"tier": null,
+"type": "ability"
+},
+"1080948381": {
+"cost": null,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/haze/haze_fixation.png",
+"name": "Fixation",
+"slot": null,
+"tier": null,
+"type": "ability"
+},
+"1102081447": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/mystic_slow.png",
+"name": "Mystic Slow",
+"slot": "spirit",
+"tier": 2,
+"type": "upgrade"
+},
+"1113837674": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/silencer.png",
+"name": "Silencer",
+"slot": "weapon",
+"tier": 4,
+"type": "upgrade"
+},
+"112198670": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/spirit_shielding.png",
+"name": "Spirit Shielding",
+"slot": "vitality",
+"tier": 2,
+"type": "upgrade"
+},
+"1142270357": {
+"cost": null,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/inferno_bomb.png",
+"name": "Concussive Combustion",
+"slot": null,
+"tier": null,
+"type": "ability"
+},
+"1144549437": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/spirit_shredder_bullets.png",
+"name": "Spirit Shredder",
+"slot": "weapon",
+"tier": 2,
+"type": "upgrade"
+},
+"1150006784": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/arcane_surge.png",
+"name": "Arcane Surge",
+"slot": "spirit",
+"tier": 2,
+"type": "upgrade"
+},
+"1152158042": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/vortex_web.png",
+"name": "Vortex Web",
+"slot": "spirit",
+"tier": 4,
+"type": "upgrade"
+},
+"1193964439": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/greater_expansion.png",
+"name": "Greater Expansion",
+"slot": "spirit",
+"tier": 3,
+"type": "upgrade"
+},
+"1219329868": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/spirit_sap.png",
+"name": "Spirit Sap",
+"slot": "spirit",
+"tier": 2,
+"type": "upgrade"
+},
+"1235347618": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/battle_vest.png",
+"name": "Battle Vest",
+"slot": "vitality",
+"tier": 2,
+"type": "upgrade"
+},
+"1250307611": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/juggernaut.png",
+"name": "Juggernaut",
+"slot": "vitality",
+"tier": 4,
+"type": "upgrade"
+},
+"1252627263": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/lifestrike.png",
+"name": "Lifestrike",
+"slot": "vitality",
+"tier": 3,
+"type": "upgrade"
+},
+"1254091416": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/knockdown.png",
+"name": "Knockdown",
+"slot": "spirit",
+"tier": 3,
+"type": "upgrade"
+},
+"1282141666": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/siphon_bullets.png",
+"name": "Siphon Bullets",
+"slot": "vitality",
+"tier": 4,
+"type": "upgrade"
+},
+"1292979587": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/surge_of_power.png",
+"name": "Surge of Power",
+"slot": "spirit",
+"tier": 3,
+"type": "upgrade"
+},
+"1342610602": {
+"cost": 800,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/close_quarters.png",
+"name": "Close Quarters",
+"slot": "weapon",
+"tier": 1,
+"type": "upgrade"
+},
+"1371725689": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/phantom_strike.png",
+"name": "Phantom Strike",
+"slot": "vitality",
+"tier": 4,
+"type": "upgrade"
+},
+"1378931225": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/metal_skin.png",
+"name": "Metal Skin",
+"slot": "vitality",
+"tier": 3,
+"type": "upgrade"
+},
+"1396247347": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/lucky_shot.png",
+"name": "Lucky Shot",
+"slot": "weapon",
+"tier": 4,
+"type": "upgrade"
+},
+"1409190604": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/fury_trance.png",
+"name": "Fury Trance",
+"slot": "vitality",
+"tier": 3,
+"type": "upgrade"
+},
+"1414025773": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/counterspell.png",
+"name": "Counterspell",
+"slot": "vitality",
+"tier": 3,
+"type": "upgrade"
+},
+"1414319208": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/berserker.png",
+"name": "Berserker",
+"slot": "weapon",
+"tier": 3,
+"type": "upgrade"
+},
+"1427630806": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/healing_tempo.png",
+"name": "Healing Tempo",
+"slot": "vitality",
+"tier": 4,
+"type": "upgrade"
+},
+"1437614329": {
+"cost": 800,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/melee_lifesteal.png",
+"name": "Melee Lifesteal",
+"slot": "vitality",
+"tier": 1,
+"type": "upgrade"
+},
+"1439347412": {
+"cost": 800,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/mystic_regen.png",
+"name": "Mystic Regeneration",
+"slot": "spirit",
+"tier": 1,
+"type": "upgrade"
+},
+"1548066885": {
+"cost": 800,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/basic_magazine.png",
+"name": "Extended Magazine",
+"slot": "weapon",
+"tier": 1,
+"type": "upgrade"
+},
+"1593133799": {
+"cost": null,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/inferno_deflect.png",
+"name": "Afterburn",
+"slot": null,
+"tier": null,
+"type": "ability"
+},
+"1644605047": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/reactive_barrier.png",
+"name": "Reactive Barrier",
+"slot": "vitality",
+"tier": 2,
+"type": "upgrade"
+},
+"1662311306": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/divine_barrier.png",
+"name": "Divine Barrier",
+"slot": "vitality",
+"tier": 4,
+"type": "upgrade"
+},
+"1672893796": {
+"cost": 800,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/grit.png",
+"name": "Grit",
+"slot": "vitality",
+"tier": 1,
+"type": "upgrade"
+},
+"1710079648": {
+"cost": 800,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/healing_rite.png",
+"name": "Healing Rite",
+"slot": "vitality",
+"tier": 1,
+"type": "upgrade"
+},
+"1763073141": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/recharging_rounds.png",
+"name": "Recharging Rush",
+"slot": "weapon",
+"tier": 2,
+"type": "upgrade"
+},
+"1770441818": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/weakening_headshot.png",
+"name": "Weakening Headshot",
+"slot": "weapon",
+"tier": 2,
+"type": "upgrade"
+},
+"1797283378": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/infuser.png",
+"name": "Infuser",
+"slot": "vitality",
+"tier": 4,
+"type": "upgrade"
+},
+"1798666702": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/shadow_weave.png",
+"name": "Shadow Weave",
+"slot": "weapon",
+"tier": 3,
+"type": "upgrade"
+},
+"1804594021": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/rescue_beam.png",
+"name": "Rescue Beam",
+"slot": "vitality",
+"tier": 3,
+"type": "upgrade"
+},
+"1813726886": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/slowing_hex.png",
+"name": "Slowing Hex",
+"slot": "spirit",
+"tier": 2,
+"type": "upgrade"
+},
+"1925087134": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/suppressor.png",
+"name": "Suppressor",
+"slot": "spirit",
+"tier": 2,
+"type": "upgrade"
+},
+"1932939246": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/alchemical_fire.png",
+"name": "Alchemical Fire",
+"slot": "weapon",
+"tier": 3,
+"type": "upgrade"
+},
+"1955841979": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/spellbreaker.png",
+"name": "Spellbreaker",
+"slot": "vitality",
+"tier": 4,
+"type": "upgrade"
+},
+"1976391348": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/cold_front.png",
+"name": "Cold Front",
+"slot": "spirit",
+"tier": 2,
+"type": "upgrade"
+},
+"1998374645": {
+"cost": 800,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/mystic_burst.png",
+"name": "Mystic Burst",
+"slot": "spirit",
+"tier": 1,
+"type": "upgrade"
+},
+"2010028405": {
+"cost": 800,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/headshot_booster.png",
+"name": "Headshot Booster",
+"slot": "weapon",
+"tier": 1,
+"type": "upgrade"
+},
+"2037039379": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/inhibitor.png",
+"name": "Inhibitor",
+"slot": "vitality",
+"tier": 4,
+"type": "upgrade"
+},
+"2059712766": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/restorative_locket.png",
+"name": "Restorative Locket",
+"slot": "vitality",
+"tier": 2,
+"type": "upgrade"
+},
+"2061574352": {
+"cost": null,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/giga_storm.png",
+"name": "Storm Cloud",
+"slot": null,
+"tier": null,
+"type": "ability"
+},
+"2061878743": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/disarming_hex.png",
+"name": "Disarming Hex",
+"slot": "spirit",
+"tier": 3,
+"type": "upgrade"
+},
+"2064029594": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/opening_rounds.png",
+"name": "Opening Rounds",
+"slot": "weapon",
+"tier": 2,
+"type": "upgrade"
+},
+"2081037738": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/mystic_vulnerability.png",
+"name": "Mystic Vulnerability",
+"slot": "spirit",
+"tier": 2,
+"type": "upgrade"
+},
+"2095565695": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/point_blank.png",
+"name": "Point Blank",
+"slot": "weapon",
+"tier": 3,
+"type": "upgrade"
+},
+"2108215830": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/heroic_aura.png",
+"name": "Heroic Aura",
+"slot": "weapon",
+"tier": 3,
+"type": "upgrade"
+},
+"2121044373": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/tankbuster.png",
+"name": "Tankbuster",
+"slot": "spirit",
+"tier": 3,
+"type": "upgrade"
+},
+"2142980412": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/focus_lens.png",
+"name": "Focus Lens",
+"slot": "spirit",
+"tier": 4,
+"type": "upgrade"
+},
+"2152872419": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/sharp_shooter.png",
+"name": "Sharpshooter",
+"slot": "weapon",
+"tier": 3,
+"type": "upgrade"
+},
+"2163598980": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/spirit_resilience.png",
+"name": "Spirit Resilience",
+"slot": "vitality",
+"tier": 3,
+"type": "upgrade"
+},
+"2221211450": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/spell_slinger.png",
+"name": "Spellslinger",
+"slot": "weapon",
+"tier": 4,
+"type": "upgrade"
+},
+"2226497419": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/spiritual_overflow.png",
+"name": "Spiritual Overflow",
+"slot": "weapon",
+"tier": 4,
+"type": "upgrade"
+},
+"2356412290": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/titanic_magazine.png",
+"name": "Titanic Magazine",
+"slot": "weapon",
+"tier": 2,
+"type": "upgrade"
+},
+"2407033488": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/intensifying_magazine.png",
+"name": "Intensifying Magazine",
+"slot": "weapon",
+"tier": 2,
+"type": "upgrade"
+},
+"2407781327": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/colossus.png",
+"name": "Colossus",
+"slot": "vitality",
+"tier": 4,
+"type": "upgrade"
+},
+"2414191464": {
+"cost": null,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/haze/haze_smoke_bomb.png",
+"name": "Smoke Bomb",
+"slot": null,
+"tier": null,
+"type": "ability"
+},
+"2417568017": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/scourge.png",
+"name": "Scourge",
+"slot": "spirit",
+"tier": 4,
+"type": "upgrade"
+},
+"2447176615": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/enduring_speed.png",
+"name": "Enduring Speed",
+"slot": "vitality",
+"tier": 2,
+"type": "upgrade"
+},
+"2462046703": {
+"cost": 800,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/goose_egg.png",
+"name": "Golden Goose Egg",
+"slot": "spirit",
+"tier": 1,
+"type": "upgrade"
+},
+"2463960640": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/escalating_resilience.png",
+"name": "Escalating Resilience",
+"slot": "weapon",
+"tier": 3,
+"type": "upgrade"
+},
+"2480592370": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/ricochet.png",
+"name": "Ricochet",
+"slot": "weapon",
+"tier": 4,
+"type": "upgrade"
+},
+"2481177645": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/hunters_aura.png",
+"name": "Hunter's Aura",
+"slot": "weapon",
+"tier": 3,
+"type": "upgrade"
+},
+"2519598785": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/boundless_spirit.png",
+"name": "Boundless Spirit",
+"slot": "spirit",
+"tier": 4,
+"type": "upgrade"
+},
+"2533252781": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/ethereal_shift.png",
+"name": "Ethereal Shift",
+"slot": "spirit",
+"tier": 4,
+"type": "upgrade"
+},
+"2566692615": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/healing_booster.png",
+"name": "Healing Booster",
+"slot": "vitality",
+"tier": 2,
+"type": "upgrade"
+},
+"26002154": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/melee_charge.png",
+"name": "Melee Charge",
+"slot": "weapon",
+"tier": 2,
+"type": "upgrade"
+},
+"2603935618": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/healbane.png",
+"name": "Healbane",
+"slot": "vitality",
+"tier": 2,
+"type": "upgrade"
+},
+"2617435668": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/curse.png",
+"name": "Cursed Relic",
+"slot": "spirit",
+"tier": 4,
+"type": "upgrade"
+},
+"2678489038": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/hollow_point.png",
+"name": "Hollow Point",
+"slot": "weapon",
+"tier": 3,
+"type": "upgrade"
+},
+"2717651715": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/superior_duration.png",
+"name": "Superior Duration",
+"slot": "spirit",
+"tier": 3,
+"type": "upgrade"
+},
+"2739107182": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/burst_fire.png",
+"name": "Burst Fire",
+"slot": "weapon",
+"tier": 3,
+"type": "upgrade"
+},
+"2800629741": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/magic_carpet.png",
+"name": "Magic Carpet",
+"slot": "spirit",
+"tier": 4,
+"type": "upgrade"
+},
+"2820116164": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/diviners_kevlar.png",
+"name": "Diviner's Kevlar",
+"slot": "vitality",
+"tier": 4,
+"type": "upgrade"
+},
+"2829638276": {
+"cost": 800,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/extra_regen.png",
+"name": "Extra Regen",
+"slot": "vitality",
+"tier": 1,
+"type": "upgrade"
+},
+"2922054143": {
+"cost": 800,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/rusted_barrel.png",
+"name": "Rusted Barrel",
+"slot": "spirit",
+"tier": 1,
+"type": "upgrade"
+},
+"2947183272": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/radiant_regeneration.png",
+"name": "Radiant Regeneration",
+"slot": "spirit",
+"tier": 3,
+"type": "upgrade"
+},
+"2948410412": {
+"cost": null,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/haze/haze_sleep_dagger.png",
+"name": "Sleep Dagger",
+"slot": null,
+"tier": null,
+"type": "ability"
+},
+"2951612397": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/duration_extender.png",
+"name": "Duration Extender",
+"slot": "spirit",
+"tier": 2,
+"type": "upgrade"
+},
+"2956256701": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/healing_nova.png",
+"name": "Healing Nova",
+"slot": "vitality",
+"tier": 3,
+"type": "upgrade"
+},
+"2971868509": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/bullet_resist_shredder.png",
+"name": "Bullet Resist Shredder",
+"slot": "spirit",
+"tier": 2,
+"type": "upgrade"
+},
+"3005970438": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/escalating_exposure.png",
+"name": "Escalating Exposure",
+"slot": "spirit",
+"tier": 4,
+"type": "upgrade"
+},
+"3028234315": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/witchmail.png",
+"name": "Witchmail",
+"slot": "vitality",
+"tier": 4,
+"type": "upgrade"
+},
+"3074274290": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/trophy_collector.png",
+"name": "Trophy Collector",
+"slot": "vitality",
+"tier": 2,
+"type": "upgrade"
+},
+"3077079169": {
+"cost": 800,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/high_velocity_rounds.png",
+"name": "High-Velocity Rounds",
+"slot": "weapon",
+"tier": 1,
+"type": "upgrade"
+},
+"3140772621": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/bullet_resilience.png",
+"name": "Bullet Resilience",
+"slot": "vitality",
+"tier": 3,
+"type": "upgrade"
+},
+"3144988365": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/decay.png",
+"name": "Decay",
+"slot": "spirit",
+"tier": 3,
+"type": "upgrade"
+},
+"3190916303": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/spirit_snatch.png",
+"name": "Spirit Snatch",
+"slot": "spirit",
+"tier": 3,
+"type": "upgrade"
+},
+"3261353684": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/superior_cooldown.png",
+"name": "Superior Cooldown",
+"slot": "spirit",
+"tier": 3,
+"type": "upgrade"
+},
+"3270001687": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/warp_stone.png",
+"name": "Warp Stone",
+"slot": "vitality",
+"tier": 3,
+"type": "upgrade"
+},
+"3294954488": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/alchemical_seal.png",
+"name": "Ballistic Enchantment",
+"slot": "weapon",
+"tier": 3,
+"type": "upgrade"
+},
+"3331811235": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/long_range.png",
+"name": "Long Range",
+"slot": "weapon",
+"tier": 2,
+"type": "upgrade"
+},
+"334300056": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/stamina_mastery.png",
+"name": "Stamina Mastery",
+"slot": "vitality",
+"tier": 3,
+"type": "upgrade"
+},
+"3357231760": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/unstoppable.png",
+"name": "Unstoppable",
+"slot": "vitality",
+"tier": 4,
+"type": "upgrade"
+},
+"3361075077": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/return_fire.png",
+"name": "Return Fire",
+"slot": "vitality",
+"tier": 2,
+"type": "upgrade"
+},
+"3361811174": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/cheat_death.png",
+"name": "Cheat Death",
+"slot": "vitality",
+"tier": 4,
+"type": "upgrade"
+},
+"339443430": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/frenzy.png",
+"name": "Frenzy",
+"slot": "weapon",
+"tier": 4,
+"type": "upgrade"
+},
+"3399065363": {
+"cost": 800,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/sprint_boots.png",
+"name": "Sprint Boots",
+"slot": "vitality",
+"tier": 1,
+"type": "upgrade"
+},
+"3403085434": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/fleetfoot.png",
+"name": "Fleetfoot",
+"slot": "weapon",
+"tier": 2,
+"type": "upgrade"
+},
+"343572757": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/spirit_burn.png",
+"name": "Spirit Burn",
+"slot": "spirit",
+"tier": 4,
+"type": "upgrade"
+},
+"3491236900": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/plated_armor.png",
+"name": "Plated Armor",
+"slot": "vitality",
+"tier": 4,
+"type": "upgrade"
+},
+"3516947824": {
+"cost": null,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/inferno_dash.png",
+"name": "Flame Dash",
+"slot": null,
+"tier": null,
+"type": "ability"
+},
+"3577481646": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/mystic_reverb.png",
+"name": "Mystic Reverb",
+"slot": "spirit",
+"tier": 4,
+"type": "upgrade"
+},
+"3585132399": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/fortitude.png",
+"name": "Fortitude",
+"slot": "vitality",
+"tier": 3,
+"type": "upgrade"
+},
+"3633614685": {
+"cost": 800,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/extra_health.png",
+"name": "Extra Health",
+"slot": "vitality",
+"tier": 1,
+"type": "upgrade"
+},
+"3647584222": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/split_shot.png",
+"name": "Split Shot",
+"slot": "weapon",
+"tier": 2,
+"type": "upgrade"
+},
+"365620721": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/glass_cannon.png",
+"name": "Glass Cannon",
+"slot": "weapon",
+"tier": 4,
+"type": "upgrade"
+},
+"3696726732": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/toxic_bullets.png",
+"name": "Toxic Bullets",
+"slot": "weapon",
+"tier": 3,
+"type": "upgrade"
+},
+"3731635960": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/debuff_remover.png",
+"name": "Dispel Magic",
+"slot": "vitality",
+"tier": 3,
+"type": "upgrade"
+},
+"3776945997": {
+"cost": 800,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/extra_charge.png",
+"name": "Extra Charge",
+"slot": "spirit",
+"tier": 1,
+"type": "upgrade"
+},
+"3791587546": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/weighted_shots.png",
+"name": "Weighted Shots",
+"slot": "weapon",
+"tier": 3,
+"type": "upgrade"
+},
+"380806748": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/improved_cooldown.png",
+"name": "Compress Cooldown",
+"slot": "spirit",
+"tier": 2,
+"type": "upgrade"
+},
+"3812615317": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/arctic_blast.png",
+"name": "Arctic Blast",
+"slot": "spirit",
+"tier": 4,
+"type": "upgrade"
+},
+"381961617": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/active_reload.png",
+"name": "Active Reload",
+"slot": "weapon",
+"tier": 2,
+"type": "upgrade"
+},
+"3862866912": {
+"cost": 800,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/restorative_shot.png",
+"name": "Restorative Shot",
+"slot": "weapon",
+"tier": 1,
+"type": "upgrade"
+},
+"3884003354": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/crippling_headshot.png",
+"name": "Crippling Headshot",
+"slot": "weapon",
+"tier": 4,
+"type": "upgrade"
+},
+"3919289022": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/mercurial_magnum.png",
+"name": "Mercurial Magnum",
+"slot": "spirit",
+"tier": 4,
+"type": "upgrade"
+},
+"393974127": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/slowing_bullets.png",
+"name": "Slowing Bullets",
+"slot": "weapon",
+"tier": 2,
+"type": "upgrade"
+},
+"395867183": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/mystic_shot.png",
+"name": "Mystic Shot",
+"slot": "weapon",
+"tier": 2,
+"type": "upgrade"
+},
+"395944548": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/torment_pulse.png",
+"name": "Torment Pulse",
+"slot": "spirit",
+"tier": 3,
+"type": "upgrade"
+},
+"3970837787": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/enchanters_emblem.png",
+"name": "Enchanter's Emblem",
+"slot": "vitality",
+"tier": 2,
+"type": "upgrade"
+},
+"3977876567": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/kinetic_dash.png",
+"name": "Kinetic Dash",
+"slot": "weapon",
+"tier": 2,
+"type": "upgrade"
+},
+"4053935515": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/headhunter.png",
+"name": "Headhunter",
+"slot": "weapon",
+"tier": 3,
+"type": "upgrade"
+},
+"4075861416": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/spellslinger_headshots.png",
+"name": "Spirit Rend",
+"slot": "weapon",
+"tier": 3,
+"type": "upgrade"
+},
+"4104549924": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/swift_striker.png",
+"name": "Swift Striker",
+"slot": "weapon",
+"tier": 2,
+"type": "upgrade"
+},
+"4139877411": {
+"cost": 800,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/extra_stamina.png",
+"name": "Extra Stamina",
+"slot": "vitality",
+"tier": 1,
+"type": "upgrade"
+},
+"4204808176": {
+"cost": 800,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/rebuttal.png",
+"name": "Rebuttal",
+"slot": "vitality",
+"tier": 1,
+"type": "upgrade"
+},
+"465043967": {
+"cost": 800,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/spirit_strike.png",
+"name": "Spirit Strike",
+"slot": "spirit",
+"tier": 1,
+"type": "upgrade"
+},
+"491391007": {
+"cost": null,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/inferno_molotov.png",
+"name": "Napalm",
+"slot": null,
+"tier": null,
+"type": "ability"
+},
+"493591231": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/lightning_scroll.png",
+"name": "Lightning Scroll",
+"slot": "spirit",
+"tier": 4,
+"type": "upgrade"
+},
+"499683006": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/bullet_lifesteal.png",
+"name": "Bullet Lifesteal",
+"slot": "vitality",
+"tier": 2,
+"type": "upgrade"
+},
+"539192269": {
+"cost": null,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/giga_chain.png",
+"name": "Power Surge",
+"slot": null,
+"tier": null,
+"type": "ability"
+},
+"600033864": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/majestic_leap.png",
+"name": "Majestic Leap",
+"slot": "vitality",
+"tier": 3,
+"type": "upgrade"
+},
+"619484391": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/silence_glyph.png",
+"name": "Silence Wave",
+"slot": "spirit",
+"tier": 3,
+"type": "upgrade"
+},
+"630839635": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/echo_shard.png",
+"name": "Echo Shard",
+"slot": "spirit",
+"tier": 4,
+"type": "upgrade"
+},
+"668299740": {
+"cost": 800,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/rapid_rounds.png",
+"name": "Rapid Rounds",
+"slot": "weapon",
+"tier": 1,
+"type": "upgrade"
+},
+"673001892": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/armor_piercing_rounds.png",
+"name": "Armor Piercer",
+"slot": "weapon",
+"tier": 4,
+"type": "upgrade"
+},
+"677738769": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/refresher.png",
+"name": "Refresher",
+"slot": "spirit",
+"tier": 4,
+"type": "upgrade"
+},
+"690458959": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/express_shot.png",
+"name": "Express Shot",
+"slot": "weapon",
+"tier": 3,
+"type": "upgrade"
+},
+"709540378": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/cultist_sacrifice.png",
+"name": "Cultist Sacrifice",
+"slot": "weapon",
+"tier": 3,
+"type": "upgrade"
+},
+"710436191": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/capacitor.png",
+"name": "Capacitor",
+"slot": "weapon",
+"tier": 4,
+"type": "upgrade"
+},
+"731943444": {
+"cost": null,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/abilities/haze/haze_bullet_flurry.png",
+"name": "Bullet Dance",
+"slot": null,
+"tier": null,
+"type": "ability"
+},
+"7409189": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/improved_spirit.png",
+"name": "Improved Spirit",
+"slot": "spirit",
+"tier": 2,
+"type": "upgrade"
+},
+"754480263": {
+"cost": 800,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/mystic_reach.png",
+"name": "Mystic Expansion",
+"slot": "spirit",
+"tier": 1,
+"type": "upgrade"
+},
+"787198704": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/rapid_recharge.png",
+"name": "Rapid Recharge",
+"slot": "spirit",
+"tier": 3,
+"type": "upgrade"
+},
+"800008313": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/crushing_fists.png",
+"name": "Crushing Fists",
+"slot": "weapon",
+"tier": 4,
+"type": "upgrade"
+},
+"805079544": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/weapon_shielding.png",
+"name": "Weapon Shielding",
+"slot": "vitality",
+"tier": 2,
+"type": "upgrade"
+},
+"811521119": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/tesla_bullets.png",
+"name": "Tesla Bullets",
+"slot": "weapon",
+"tier": 3,
+"type": "upgrade"
+},
+"84321454": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/quicksilver_reload.png",
+"name": "Quicksilver Reload",
+"slot": "spirit",
+"tier": 2,
+"type": "upgrade"
+},
+"857669956": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/guardian_ward.png",
+"name": "Guardian Ward",
+"slot": "vitality",
+"tier": 2,
+"type": "upgrade"
+},
+"865846625": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/leech.png",
+"name": "Leech",
+"slot": "vitality",
+"tier": 4,
+"type": "upgrade"
+},
+"865958998": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/veil_walker.png",
+"name": "Veil Walker",
+"slot": "vitality",
+"tier": 3,
+"type": "upgrade"
+},
+"876563814": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/spirit_lifesteal.png",
+"name": "Spirit Lifesteal",
+"slot": "vitality",
+"tier": 2,
+"type": "upgrade"
+},
+"915014646": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/transcendent_cooldown.png",
+"name": "Transcendent Cooldown",
+"slot": "spirit",
+"tier": 4,
+"type": "upgrade"
+},
+"951866250": {
+"cost": 6400,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/vitality/indomitable.png",
+"name": "Indomitable",
+"slot": "vitality",
+"tier": 4,
+"type": "upgrade"
+},
+"968099481": {
+"cost": 800,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/spirit/extra_spirit.png",
+"name": "Extra Spirit",
+"slot": "spirit",
+"tier": 1,
+"type": "upgrade"
+},
+"98582110": {
+"cost": 1600,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/backstabber.png",
+"name": "Stalker",
+"slot": "weapon",
+"tier": 2,
+"type": "upgrade"
+},
+"989206714": {
+"cost": 3200,
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/items/weapon/blood_tribute.png",
+"name": "Blood Tribute",
+"slot": "weapon",
+"tier": 3,
+"type": "upgrade"
+}
+},
+"map": {
+"image": "https://assets-bucket.deadlock-api.com/assets-api-res/images/maps/minimap_midtown_mid.png",
+"lanes": [
+[
+0.297,
+"Yellow"
+],
+[
+0.5,
+"Blue"
+],
+[
+0.708,
+"Green"
+]
+],
+"objectives": {
+"team0_core": [
+0.2905,
+0.92
+],
+"team0_tier1_1": [
+0.069,
+0.5363
+],
+"team0_tier1_3": [
+0.45,
+0.5333
+],
+"team0_tier1_4": [
+0.7774,
+0.5423
+],
+"team0_tier2_1": [
+0.1583,
+0.6702
+],
+"team0_tier2_3": [
+0.3901,
+0.6115
+],
+"team0_tier2_4": [
+0.7117,
+0.6853
+],
+"team0_titan": [
+0.3905,
+0.8236
+],
+"team1_core": [
+0.4095,
+0.0
+],
+"team1_tier1_1": [
+0.1226,
+0.3577
+],
+"team1_tier1_3": [
+0.45,
+0.3667
+],
+"team1_tier1_4": [
+0.828,
+0.3637
+],
+"team1_tier2_1": [
+0.1981,
+0.2164
+],
+"team1_tier2_3": [
+0.5099,
+0.2885
+],
+"team1_tier2_4": [
+0.7497,
+0.2279
+],
+"team1_titan": [
+0.5095,
+0.0757
+]
+},
+"radius": 10752
+},
+"ranks": {
+"0": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/ranks/rank00_lg.png",
+"name": "Obscurus"
+},
+"1": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/ranks/rank01_lg.png",
+"name": "Initiate"
+},
+"10": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/ranks/rank10_lg.png",
+"name": "Ascendant"
+},
+"11": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/ranks/rank11_lg.png",
+"name": "Eternus"
+},
+"2": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/ranks/rank02_lg.png",
+"name": "Seeker"
+},
+"3": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/ranks/rank03_lg.png",
+"name": "Acolyte"
+},
+"4": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/ranks/rank04_lg.png",
+"name": "Sentinel"
+},
+"5": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/ranks/rank05_lg.png",
+"name": "Mystic"
+},
+"6": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/ranks/rank06_lg.png",
+"name": "Ritualist"
+},
+"7": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/ranks/rank07_lg.png",
+"name": "Emissary"
+},
+"8": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/ranks/rank08_lg.png",
+"name": "Oracle"
+},
+"9": {
+"icon": "https://assets-bucket.deadlock-api.com/assets-api-res/images/ranks/rank09_lg.png",
+"name": "Phantom"
+}
+},
+"v": 1
+}

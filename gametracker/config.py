@@ -15,8 +15,11 @@ DEFAULTS = {
     "min_session_sec": 60,
     # Claude story coach. Leave blank to use the ANTHROPIC_API_KEY environment variable.
     "anthropic_api_key": "",
-    "claude_model": "claude-opus-5-5",
+    # The coach's model: a Claude model ID, or "openai-codex/<model>" for a GPT model on the ChatGPT subscription the
+    # coach's prime-agent is signed in to (Settings > Coach).
+    "coach_model": "claude-opus-5-5",
     # How the coach reaches Claude: "prime-agent" (needs PRIME_AGENT_BIN or prime-agent on PATH) or "anthropic".
+    # GPT models always run through prime-agent.
     "coach_backend": "prime-agent",
     "coach_web_search": True,
     "spoiler_level": "light",  # none | light | full
@@ -35,6 +38,10 @@ DEFAULTS = {
     "input_reading": True,
     "death_reviews": True,
     "review_model": "claude-haiku-5-5",
+    # Improvement tips on every game page, rewritten by Claude after each match, session or stats change.
+    "tips_enabled": True,
+    "tips_model": "claude-opus-5-5",
+    "tips_active_days": 14,     # games played within this many days are checked for changes in the background
     # Video evidence: the NVIDIA App records VALORANT matches / saves CS2 Instant Replays, the PC keeps six small
     # frames per death for the reviews and deletes the video. Off until you turn it on.
     "video_evidence": False,
@@ -64,6 +71,8 @@ def load():
             if os.path.exists(CONFIG_PATH):
                 with open(CONFIG_PATH, encoding="utf-8") as f:
                     data = json.load(f)
+            if "claude_model" in data:  # renamed when the coach learned to run GPT models too
+                data.setdefault("coach_model", data.pop("claude_model"))
             _cache = {**DEFAULTS, **data}
         return dict(_cache)
 

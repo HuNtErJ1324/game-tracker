@@ -8,8 +8,8 @@ import re
 import threading
 import zipfile
 
-from . import net
-from .config import CACHE_DIR
+from ... import net
+from ...config import CACHE_DIR
 
 RADAR_DIR = os.path.join(CACHE_DIR, "radars")
 _lock = threading.Lock()

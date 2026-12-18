@@ -4,7 +4,6 @@ YouTube refuses caption downloads from many servers (it blocks the home server's
 fetches them when it's online and the server only tries itself when it isn't. Both use this module.
 """
 import json
-import os
 import random
 import threading
 import time

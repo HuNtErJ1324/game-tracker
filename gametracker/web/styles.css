@@ -314,6 +314,10 @@ main > section.panel { margin-top: 16px; }
 .coach form { display: grid; gap: 8px; }
 .coach .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .coach .row input { flex: 1 1 180px; }
+.coach .row .btn { align-self: stretch; }  /* as tall as the input beside it */
+/* scrolling to a new answer, or to the ask box, clears the sticky top bar and the screen's bottom edge */
+.coach .turn, .coach-scroll { scroll-margin-top: calc(var(--topbar-h, 58px) + 12px); }
+.coach form { scroll-margin-bottom: 16px; }
 .thread { display: grid; margin-top: 12px; }
 .turn { border-top: 1px solid var(--line); padding: 14px 0 6px; }
 .turn .q { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; font-weight: 500; }
@@ -341,6 +345,11 @@ details.history summary { cursor: pointer; color: var(--muted); margin-top: 16px
 .field { display: grid; gap: 5px; margin-top: 14px; }
 .field label { font-size: 0.88rem; font-weight: 500; }
 .field .help { color: var(--muted); font-size: 0.78rem; }
+.field .label { font-size: 0.88rem; font-weight: 500; }
+#chatgpt .note { margin: 0; max-width: 640px; }
+.cg-steps { margin: 8px 0 0; padding-left: 20px; }
+.cg-steps li + li { margin-top: 6px; }
+.cg-steps input { display: block; width: 100%; max-width: 440px; margin: 6px 0 8px; }
 .field input, .field select { max-width: 440px; }
 .check { display: flex; gap: 10px; align-items: center; margin-top: 14px; font-size: 0.88rem; }
 .check input { accent-color: #fff; }
@@ -614,3 +623,258 @@ td.hab span { color: var(--muted); font-size: 0.76rem; }
 /* the combat report after a death's frames: a narrower last column, portrait image fitted inside */
 .frames:has(> .report) { grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(0, 0.75fr); max-width: 800px; }
 .frames button.report img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+
+/* ---------- Deadlock match page ---------- */
+.dl-stage svg { max-width: none; }
+.dl-p circle { fill: #0a0a0a; stroke-width: 5; }
+.dl-p.ally circle { stroke: var(--series-1); }
+.dl-p.enemy circle { stroke: var(--series-2); }
+.dl-p.me circle { stroke: #fff; stroke-width: 7; }
+.dl-p text { fill: #fff; font: 600 20px var(--mono); pointer-events: none; }
+.dl-p .hp-bg { fill: #0a0a0a; }
+.dl-p.ally .hp { fill: var(--series-1); }
+.dl-p.enemy .hp { fill: var(--series-2); }
+.dl-p.me .hp { fill: #fff; }
+.dl-x { fill: none; stroke-width: 7; stroke-linecap: round; pointer-events: none; }
+.dl-x.ally, .rp-strip .ally { stroke: var(--series-1); fill: var(--series-1); }
+.dl-x.enemy, .rp-strip .enemy { stroke: var(--series-2); fill: var(--series-2); }
+.dl-obj { stroke: #0a0a0a; stroke-width: 3; }
+.dl-obj.ally { fill: var(--series-1); }
+.dl-obj.enemy { fill: var(--series-2); }
+.dl-obj.gone { fill: #0a0a0a; stroke: var(--muted); stroke-dasharray: 5 4; }
+.rp-strip { display: block; width: 100%; height: 24px; margin-top: 12px; background: var(--raised); }
+.rp-strip rect, .rp-strip path { stroke: none; }
+.rp-strip .you { fill: #fff; }
+.rp-seek { display: block; width: 100%; margin: 6px 0 10px; accent-color: #fff; }
+.rp-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 10px; }
+.rp-clock { font: 0.8rem var(--mono); color: var(--text-2); margin-right: auto; }
+.rp-clock b { color: var(--text); font-weight: 500; }
+.dl-events .rnum { min-width: 44px; }
+.dl-events .rbody { margin-left: 54px; }
+.dl-build { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
+.dl-build li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--line); border-left: 3px solid var(--line-strong); font-size: 0.84rem; min-width: 0; }
+.dl-build li span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dl-build li time { margin-left: auto; font: 0.72rem var(--mono); color: var(--muted); }
+.dl-build li img { width: 24px; height: 24px; object-fit: contain; flex: none; }
+.dl-build li.sold span { text-decoration: line-through; color: var(--muted); }
+.dl-build .slot-weapon, .dl-items .slot-weapon { border-left-color: var(--series-4); }
+.dl-build .slot-vitality, .dl-items .slot-vitality { border-left-color: var(--series-3); }
+.dl-build .slot-spirit, .dl-items .slot-spirit { border-left-color: var(--series-5); }
+.legend i.slot-weapon { background: var(--series-4); }
+.legend i.slot-vitality { background: var(--series-3); }
+.legend i.slot-spirit { background: var(--series-5); }
+.dl-items { display: inline-flex; flex-wrap: wrap; gap: 2px; max-width: 330px; }
+.dl-items img { width: 22px; height: 22px; object-fit: contain; border-left: 2px solid var(--line-strong); background: var(--raised); }
+table.dl-sb td { white-space: nowrap; }
+.dl-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 28px; }
+.dl-cols .hbars { margin-top: 8px; }
+/* Deadlock's minimap art is near-black on transparent: flip it to a grey map on the dark stage */
+.dmap-stage image[href*="/images/maps/minimap_"] { filter: invert(1) brightness(0.42) contrast(1.25); }
+
+/* ---------- CS2 round replay ---------- */
+.cs-stage { position: relative; }
+.cs-stage svg { max-width: none; }
+.cs-p.gone { display: none; }
+.cs-p circle { stroke: #0a0a0a; stroke-width: 3; }
+.cs-p.ally circle, .cs-p.ally .cone { fill: var(--series-1); }
+.cs-p.enemy circle, .cs-p.enemy .cone { fill: var(--series-2); }
+.cs-p.me circle { stroke: #fff; stroke-width: 4; }
+.cs-p.flashed circle { fill: #fff; }
+.cs-p.lower { opacity: 0.55; }
+.cs-p .cone { opacity: 0.6; pointer-events: none; }
+.cs-p.me .cone { fill: #fff; opacity: 0.5; }
+.cs-p text, .cs-c4-text { fill: #fff; font: 500 17px var(--mono); paint-order: stroke; stroke: #0a0a0a; stroke-width: 4px; pointer-events: none; }
+.cs-p .hp-bg { fill: #0a0a0a; }
+.cs-p .hp { fill: #fff; }
+.cs-p .c4 { display: none; }
+.cs-p.has-bomb .c4 { display: inline; }
+.cs-p .c4, .cs-c4, .rp-strip .c4 { fill: var(--series-4); }
+.cs-p .c4, .cs-c4 { stroke: #0a0a0a; stroke-width: 2; }
+.cs-c4.planted { fill: var(--bad); }
+.cs-c4.defused { fill: var(--good); }
+.cs-c4.exploded { fill: #0a0a0a; stroke: var(--muted); }
+.cs-c4-text { font-size: 20px; font-weight: 600; }
+.cs-c4-text.defused { fill: var(--good); }
+.cs-x { fill: none; stroke: var(--muted); stroke-width: 4; stroke-linecap: round; opacity: 0.85; pointer-events: none; }
+.cs-kill { stroke: var(--muted); stroke-width: 3; pointer-events: none; }
+.cs-x.ally, .cs-kill.ally { stroke: var(--series-1); }
+.cs-x.enemy, .cs-kill.enemy { stroke: var(--series-2); }
+.cs-x.me { stroke: #fff; }
+.cs-shot { stroke: #fff; stroke-width: 2; opacity: 0.8; pointer-events: none; }
+.cs-smoke { fill: #c5cad3; fill-opacity: 0.5; stroke: #e5e7eb; stroke-opacity: 0.6; stroke-width: 2; pointer-events: none; }
+.cs-fire { fill: #ff7a1a; fill-opacity: 0.45; stroke: #ffb347; stroke-opacity: 0.7; stroke-width: 2; pointer-events: none; }
+.legend i.cs-l-smoke { background: #c5cad3; border-radius: 50%; }
+.legend i.cs-l-fire { background: #ff7a1a; border-radius: 50%; }
+.legend i.cs-l-c4 { background: var(--series-4); }
+.cs-trail { fill: none; stroke: #fff; stroke-width: 2; stroke-dasharray: 5 5; opacity: 0.45; pointer-events: none; }
+.cs-nade { fill: #fff; stroke: #0a0a0a; stroke-width: 2; pointer-events: none; }
+.cs-nade.molotov { fill: #ff7a1a; }
+.cs-nade.smoke { fill: #c5cad3; }
+.cs-pop { fill: none; stroke: #fff; stroke-width: 4; pointer-events: none; }
+.cs-pop.he { stroke: #ff5a3c; }
+.cs-feed { position: absolute; top: 8px; right: 8px; list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; justify-items: end; font: 0.72rem var(--mono); pointer-events: none; }
+.cs-feed li { background: rgba(10, 10, 10, 0.82); border: 1px solid var(--line); padding: 2px 7px; }
+.cs-feed .ally { color: var(--series-1); }
+.cs-feed .enemy { color: var(--series-2); }
+.rp-strip .end { fill: var(--muted); }
+.rp-controls .chip:disabled { opacity: 0.35; cursor: default; }
+.cs-roster { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; margin: 2px 0 12px; }
+.cs-roster h3 { margin: 0 0 4px; display: flex; justify-content: space-between; gap: 8px; }
+.cs-roster ol { list-style: none; margin: 0; padding: 0; }
+.cs-roster li { display: grid; grid-template-columns: minmax(0, 1fr) auto 48px 30px; gap: 8px; align-items: center; padding: 3px 0; border-top: 1px solid var(--line); font: 0.74rem var(--mono); }
+.cs-roster .nm { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cs-roster li.me .nm { color: #fff; font-weight: 600; }
+.cs-roster .wp { color: var(--muted); white-space: nowrap; }
+.cs-roster .bar { height: 5px; background: var(--raised); }
+.cs-roster .bar i { display: block; height: 100%; }
+#cs-ally .bar i { background: var(--series-1); }
+#cs-enemy .bar i { background: var(--series-2); }
+.cs-roster b { font-weight: 400; text-align: right; }
+.cs-roster li.dead { color: var(--muted); }
+.cs-roster li.dead .nm { text-decoration: line-through; }
+@media (max-width: 520px) { .cs-roster { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- VALORANT round replay ---------- */
+.val-p.gone { display: none; }
+.val-p circle { fill: #0a0a0a; stroke-width: 4; }
+.val-p.ally circle, .val-p.ally .cone { stroke: var(--series-1); fill: #0a0a0a; }
+.val-p.enemy circle, .val-p.enemy .cone { stroke: var(--series-2); fill: #0a0a0a; }
+.val-p.ally .cone { fill: var(--series-1); stroke: none; }
+.val-p.enemy .cone { fill: var(--series-2); stroke: none; }
+.val-p.me circle { stroke: #fff; stroke-width: 5; }
+.val-p.me .cone { fill: #fff; }
+.val-p.guess circle { stroke-dasharray: 7 5; }
+.val-p .cone, .val-p image, .val-p text { pointer-events: none; }
+.val-p text { fill: #fff; font: 600 14px var(--mono); }
+.val-u { stroke: #0a0a0a; stroke-width: 2.5; }
+.val-u.ally { fill: var(--series-1); }
+.val-u.enemy { fill: var(--series-2); }
+.val-u.either { fill: var(--series-other); }
+.val-u.smoke { fill: #c5cad3; fill-opacity: 0.5; stroke-width: 3; }
+.val-u.smoke.ally { stroke: var(--series-1); }
+.val-u.smoke.enemy { stroke: var(--series-2); }
+.val-u.smoke.either { stroke: #e5e7eb; }
+.val-u.fire { fill: #ff7a1a; fill-opacity: 0.45; stroke: #ffb347; stroke-width: 2; }
+.val-u.slow { fill: #7c8cff; fill-opacity: 0.22; stroke: #9aa6ff; stroke-width: 2; stroke-dasharray: 6 5; }
+.val-u.heal { fill: var(--good); fill-opacity: 0.55; }
+.val-u.wall { fill-opacity: 0.75; }
+.val-u.pop { fill: none; stroke: #fff; stroke-width: 4; pointer-events: none; }
+.val-u.reveal { fill: none; stroke-width: 3; pointer-events: none; }
+.val-u.reveal.ally, .val-cast.ally { stroke: var(--series-1); }
+.val-u.reveal.enemy, .val-cast.enemy { stroke: var(--series-2); }
+.val-u.reveal.either, .val-cast.either { stroke: #fff; }
+.val-cast { fill: none; stroke-width: 3; pointer-events: none; }
+.val-orb { fill: none; stroke: #fff; stroke-width: 3; pointer-events: none; }
+.legend i.val-l-guess { background: none; border: 2px dashed var(--text-2); border-radius: 50%; }
+.legend i.val-l-slow { background: #7c8cff; border-radius: 50%; }
+.legend i.val-l-trap { background: var(--text-2); }
+.legend i.val-l-orb { background: none; border: 2px solid #fff; transform: rotate(45deg) scale(0.8); }
+.val-roster li { grid-template-columns: 20px minmax(0, 1fr) minmax(0, max-content) 26px 34px; }
+.val-roster .wp { overflow: hidden; text-overflow: ellipsis; max-width: 11ch; }
+.val-roster li img, .val-roster li > span:first-child { width: 20px; height: 20px; object-fit: contain; }
+.val-roster li.dead img { opacity: 0.4; }
+.val-trail { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; pointer-events: none; }
+.val-trail.ally { stroke: var(--series-1); }
+.val-trail.enemy { stroke: var(--series-2); }
+.val-trail.me { stroke: #fff; }
+
+/* ---------- League of Legends match page ---------- */
+.lol-stage svg { max-width: none; }
+.lol-stage image[href*="/map/map11"] { filter: saturate(0.55) brightness(0.62); }
+.lol-p circle { fill: #0a0a0a; stroke-width: 5; }
+.lol-p.ally circle { stroke: var(--series-1); }
+.lol-p.enemy circle { stroke: var(--series-2); }
+.lol-p.me circle { stroke: #fff; stroke-width: 7; }
+.lol-p text { fill: #fff; font: 600 18px var(--mono); pointer-events: none; }
+.lol-p image { pointer-events: none; }
+.lol-x { fill: none; stroke-width: 7; stroke-linecap: round; pointer-events: none; }
+.lol-mob { stroke: #0a0a0a; stroke-width: 2; pointer-events: none; }
+.lol-mob.ally { fill: var(--series-1); }
+.lol-mob.enemy { fill: var(--series-2); }
+.lol-mob.monster, .lol-mob.epic { fill: #e8d9a8; }
+.lol-mob.epic { stroke-width: 3; }
+.lol-trail { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; pointer-events: none; }
+.lol-trail.ally { stroke: var(--series-1); }
+.lol-trail.enemy { stroke: var(--series-2); }
+.lol-trail.me { stroke: #fff; opacity: 0.7; }
+.lol-x.ally { stroke: var(--series-1); }
+.lol-x.enemy { stroke: var(--series-2); }
+.lol-x.me { stroke: #fff; }
+.lol-epic { pointer-events: none; }
+.lol-epic circle { fill: #0a0a0a; stroke: var(--series-other); stroke-width: 4; }
+.lol-epic.ally circle { stroke: var(--series-1); }
+.lol-epic.enemy circle { stroke: var(--series-2); }
+.lol-epic text { fill: #fff; font: 600 20px var(--mono); }
+.lol-bld { stroke: #0a0a0a; stroke-width: 3; visibility: hidden; }
+.lol-bld.gone { visibility: visible; }
+.lol-bld.ally { fill: var(--series-1); }
+.lol-bld.enemy { fill: var(--series-2); }
+.lol-rp { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 28px; align-items: start; }
+.lol-rp .chips { margin-top: 2px; }
+.lol-casts th { width: 1%; white-space: nowrap; }
+.lol-rp-all tbody.enemy tr:first-child td { border-top: 2px solid var(--line-strong); }
+.lol-rp-all td .ic img { width: 24px; height: 24px; }
+.chart .lol-cross { stroke: var(--text-2); stroke-width: 1; pointer-events: none; }
+.chart .grid line.zero { stroke: var(--line-strong); }
+.lol-items { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.lol-items img { width: 22px; height: 22px; object-fit: cover; background: var(--raised); border: 1px solid var(--line); }
+.lol-items img.trinket { border-radius: 50%; }
+.lol-items.big { gap: 4px; }
+.lol-items.big img { width: 34px; height: 34px; }
+.lol-it { position: relative; display: inline-block; }
+.lol-it img { border-bottom: 2px solid var(--line-strong); }
+.lol-it.completed img, .lol-it.boots img { border-bottom-color: #fff; }
+.lol-it.sold img { opacity: 0.4; }
+.lol-it.sold::after { content: ""; position: absolute; left: 2px; right: 2px; top: 50%; border-top: 2px solid var(--bad); transform: rotate(-35deg); }
+.lol-picks { display: grid; gap: 6px; margin: 8px 0 4px; }
+.lol-picks-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.lol-picks-row .label { min-width: 84px; color: var(--muted); font: 0.66rem var(--mono); text-transform: uppercase; letter-spacing: 0.04em; }
+.lol-pick { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 3px; }
+.lol-pick img { width: 22px; height: 22px; object-fit: cover; }
+.lol-final { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 28px; margin-bottom: 18px; }
+.lol-final h3 { margin-bottom: 8px; }
+.lol-runes { margin-top: 6px; font: 0.74rem var(--mono); white-space: normal; }
+.lol-build { list-style: none; margin: 8px 0 18px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.lol-build li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 1px solid var(--line); min-width: 0; }
+.lol-build li time { font: 0.72rem var(--mono); color: var(--muted); min-width: 36px; }
+table.lol-skills { width: auto; }
+.lol-skills th { padding: 4px 8px; border: 1px solid var(--line); text-align: center; color: var(--text-2); }
+.lol-skills td { width: 26px; height: 26px; padding: 0; text-align: center; border: 1px solid var(--line); font: 0.72rem var(--mono); }
+.lol-skills td.on { background: var(--raised-2); color: #fff; }
+.lol-skills tr:last-child td.on { background: #fff; color: #000; }
+.lol-sb .ic { align-items: center; }
+.lol-sb .lol-items { flex-wrap: nowrap; }
+.lol-who { display: grid; line-height: 1.2; min-width: 110px; }
+.lol-who .muted { font: 0.7rem var(--mono); max-width: 16ch; overflow: hidden; text-overflow: ellipsis; }
+.lol-mini { display: inline-grid; grid-template-columns: repeat(3, 16px); gap: 1px; margin-left: 4px; }
+td .lol-mini img { width: 16px; height: 16px; }
+.lol-bans { display: inline-flex; gap: 3px; margin-left: 10px; vertical-align: middle; }
+.lol-bans img.ban { width: 20px; height: 20px; filter: grayscale(1); opacity: 0.6; border: 1px solid var(--line); }
+.table-wrap h3 .muted { text-transform: none; margin-left: 8px; letter-spacing: 0; }
+
+/* ---------- tips on a game's page: what to work on now, rewritten as data comes in ---------- */
+.tips .section-head { margin-bottom: 6px; }
+.tips-headline { margin: 12px 0 0; max-width: 72ch; font: 500 1.05rem/1.45 var(--display); letter-spacing: -0.01em; color: var(--text); }
+.tip-list { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.tip { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.tip-n { font: 500 0.78rem/1.9 var(--mono); color: var(--muted); }
+.tip-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; min-height: 1.1rem; margin-bottom: 4px;
+  font: 0.64rem var(--mono); text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.tip-status { padding: 0 6px; line-height: 1.7; border: 1px solid var(--line-strong); color: var(--text-2); }
+.tip-status.new { background: #fff; border-color: #fff; color: #000; }
+.tip-status.improving { color: var(--good); border-color: rgba(74, 222, 128, 0.35); }
+.tip h3 { margin: 0 0 6px; font: 500 1rem/1.35 var(--display); letter-spacing: -0.01em; text-transform: none; color: var(--text); }
+.tip-why { margin: 0 0 6px; font-size: 0.87rem; color: var(--text-2); }
+.tip-how { margin: 0; font-size: 0.9rem; }
+.tip-how b { font-weight: 500; }
+.tip-foot { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; margin-top: 8px;
+  font: 0.66rem var(--mono); text-transform: uppercase; letter-spacing: 0.03em; }
+.tip-foot a { color: var(--text); text-underline-offset: 3px; }
+.tip-foot .linkish { margin: 0 0 0 auto; font-size: 0.62rem; color: var(--muted); }
+.tip-foot .linkish:hover { color: var(--text); }
+.tips-extra { margin-top: 16px; }
+.tips-extra ul, .tips-cleared ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.88rem; color: var(--text-2); }
+.tips-extra li + li, .tips-cleared li + li { margin-top: 3px; }
+.tips-cleared { margin-top: 12px; }
+.tips-cleared summary { cursor: pointer; color: var(--muted); font: 0.66rem var(--mono); text-transform: uppercase; letter-spacing: 0.04em; }
+.tips-cleared b { color: var(--text); font-weight: 500; }

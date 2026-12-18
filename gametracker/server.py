@@ -2,6 +2,7 @@
 
 Runs anywhere Python does (your gaming PC, or a Linux home server on your tailnet).
 """
+import gzip
 import hmac
 import ipaddress
 import json
@@ -14,11 +15,11 @@ import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 
-from . import art, config, db, improve, kb
-from .integrations import all_integrations
+from . import art, config, db, games, improve, kb, tips
 
 WEB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
-INTEGRATIONS = all_integrations()
+# Static files game plugins serve (map images and the like): GET <prefix><name>.png
+PLUGIN_FILES = {prefix: find for p in games.all_plugins() for prefix, find in p.routes().items()}
 
 
 class State:
@@ -48,6 +49,13 @@ STATE = State()
 kb.relay.push, kb.relay.online = STATE.push, STATE.online  # the gaming PC downloads guide captions for the server
 
 
+def _playing(gid):
+    return STATE.online() and any(p.get("game_id") == gid for p in STATE.agent["now_playing"])
+
+
+tips.hooks.playing = _playing
+
+
 # ---------------- handlers ----------------
 
 def game_detail(gid, mode=None):
@@ -56,31 +64,31 @@ def game_detail(gid, mode=None):
         return None
     lib = next((x for x in db.library() if x["id"] == gid), g)
     lib["art"] = art.for_game(lib)
+    plugins = games.plugins_for(g)
     modes, chosen, owner = [], None, None
-    for integ in INTEGRATIONS:  # the first stats source with modes (e.g. Competitive / Quick Play) splits the page
-        if integ.applies(g):
-            try:
-                modes = integ.modes(g)
-            except Exception:
-                modes = []
-            if modes:
-                keys = [m["key"] for m in modes]
-                chosen = mode if mode in keys else next((m["key"] for m in modes if m.get("default")), keys[0])
-                owner = integ
-                break
+    for plugin in plugins:  # the first plugin with modes (e.g. Competitive / Quick Play) splits the page
+        try:
+            modes = plugin.modes(g)
+        except Exception:
+            modes = []
+        if modes:
+            keys = [m["key"] for m in modes]
+            chosen = mode if mode in keys else next((m["key"] for m in modes if m.get("default")), keys[0])
+            owner = plugin
+            break
     panels = []
-    for integ in INTEGRATIONS:
-        if integ.applies(g):
-            try:
-                ps = integ.panel(g, chosen) if integ is owner else integ.panel(g)
-            except Exception as e:
-                ps = {"title": integ.title, "notes": [f"Couldn't build panel: {e}"]}
-            for i, p in enumerate(ps if isinstance(ps, list) else [ps]):  # an integration may return several
-                p["key"] = integ.key
-                p["sync"] = STATE.agent["sync_status"].get(f"{gid}|{integ.key}") if i == 0 else None
-                panels.append(p)
+    for plugin in plugins:
+        try:
+            ps = plugin.panel(g, chosen if plugin is owner else None)
+        except Exception as e:
+            ps = {"title": plugin.title, "notes": [f"Couldn't build panel: {e}"]}
+        for i, p in enumerate(ps if isinstance(ps, list) else [ps]):  # a plugin may return several
+            p["key"] = plugin.key
+            p["sync"] = STATE.agent["sync_status"].get(f"{gid}|{plugin.key}") if i == 0 else None
+            panels.append(p)
     from . import coach  # imported lazily so the server starts without the anthropic package
     links, gen = db.coach_match_links(), db.coach_gen(gid)
+    tips.on_view(g)  # missing or behind: start an update, which the page follows
     return {
         "game": lib,
         "sessions": db.sessions(gid, limit=100),
@@ -90,8 +98,10 @@ def game_detail(gid, mode=None):
         "coach_status": coach.status(gid, gen),
         "playing": any(p["game_id"] == gid for p in STATE.agent["now_playing"]) and STATE.online(),
         "modes": modes, "mode": chosen,
+        "competitive": any(p.competitive for p in plugins),
         "kb": kb.summary(gid),
         "improve": improve.summary(gid),
+        "tips": tips.summary(gid, g),
     }
 
 
@@ -99,11 +109,10 @@ def page_detail(gid, key):
     g = db.get_game(gid)
     if not g:
         return None
-    for integ in INTEGRATIONS:
-        if integ.applies(g):
-            d = integ.detail(g, key)
-            if d:
-                return {**d, "game": {"id": gid, "name": g.get("name")}}
+    for plugin in games.plugins_for(g):
+        d = plugin.detail(g, key)
+        if d:
+            return {**d, "game": {"id": gid, "name": g.get("name")}}
     return None
 
 
@@ -144,7 +153,8 @@ def run_coach(gid, body):
     if not g:
         raise KeyError(gid)
     return coach.ask(g, body.get("preset") or "auto", body.get("question") or "", body.get("spoiler"),
-                     match_id=body.get("match_id"), gen=body.get("gen"), new=bool(body.get("new")))
+                     match_id=body.get("match_id"), gen=body.get("gen"), new=bool(body.get("new")),
+                     model=str(body.get("model") or "") or None)
 
 
 def conversations():
@@ -208,9 +218,15 @@ class Handler(BaseHTTPRequestHandler):
     # --- helpers ---
     def _json(self, obj, status=200):
         body = json.dumps(obj, default=str).encode()
+        zipped = len(body) > 32768 and "gzip" in (self.headers.get("Accept-Encoding") or "")
+        if zipped:  # match pages carry whole replays' movement: a few hundred KB that packs down to a fraction
+            body = gzip.compress(body, 5)
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Cache-Control", "no-store")
+        if zipped:
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -239,11 +255,15 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _radar(self, name):
-        from . import radar
-        full = radar.path_for(name)
+    def _plugin_file(self, full):
         if not full:
-            return self._json({"error": "no radar image for that map"}, 404)
+            return self._json({"error": "no such image"}, 404)
+        if full.startswith("https://"):  # the demo, which keeps no copies: the image's public home
+            self.send_response(302)
+            self.send_header("Location", full)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         self._file(full, "image/png", "public, max-age=604800")
 
     def _file(self, full, ctype, cache):
@@ -271,9 +291,10 @@ class Handler(BaseHTTPRequestHandler):
                 if method != "GET" and self.headers.get("X-GameTracker") != "1":
                     return self._json({"error": "missing X-GameTracker header"}, 403)
                 return self._api(method, path, qs)
-            if method == "GET" and path.startswith("/radar/") and path.endswith(".png"):
-                return self._radar(path[len("/radar/"):-len(".png")])
             if method == "GET":
+                for prefix, find in PLUGIN_FILES.items():
+                    if path.startswith(prefix) and path.endswith(".png"):
+                        return self._plugin_file(find(path[len(prefix):-len(".png")]))
                 return self._static(path)
             return self._json({"error": "not found"}, 404)
         except KeyError as e:
@@ -304,6 +325,10 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/agent/heartbeat" and method == "POST":
             b = self._body()
             db.upsert_sessions(b.get("sessions") or [])
+            before = {p.get("game_id") for p in STATE.agent["now_playing"]} if STATE.online() else set()
+            after = {p.get("game_id") for p in b.get("now_playing") or []}
+            for gid in before - after:  # a session ended: its tips catch up once the after-session syncs are in
+                tips.request(gid, delay=180)
             with STATE.lock:
                 STATE.agent = {"ts": time.time(), "host": b.get("host"),
                                "now_playing": b.get("now_playing") or [],
@@ -312,20 +337,37 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"commands": STATE.take()})
         if path == "/api/agent/ingest" and method == "POST":
             b = self._body()
+            by_game = {}
             for m in b.get("matches") or []:
-                old = db.get_match(m.get("id")) if m.get("game_id") in improve.GAMES else None
-                if old:
+                by_game.setdefault(m.get("game_id"), []).append(m)
+            for gid, ms in by_game.items():
+                plugin = games.for_game_id(gid)
+                for m in ms if plugin and (plugin.kept_match_fields or plugin.death_reviews) else []:
+                    old = db.get_match(m.get("id"))
+                    if not old:
+                        continue
                     od, nd = old["data"] or {}, m.get("data") or {}
-                    if od.get("video") and not nd.get("video"):
-                        nd["video"] = od["video"]  # a re-download after the recording is gone keeps its frames' summary
-                    if (nd.get("v") or 0) > (od.get("v") or 0):
+                    for key in plugin.kept_match_fields:  # things a re-sent match no longer has (see GamePlugin)
+                        if od.get(key) and not nd.get(key):
+                            nd[key] = od[key]
+                    if plugin.death_reviews and (nd.get("v") or 0) > (od.get("v") or 0):
                         improve.forget_reviews(m["id"])  # better facts: review it again (your feedback is kept)
             db.ingest(b.get("snapshots") or [], b.get("matches") or [])
-            if any(m.get("game_id") == "steam:730" for m in b.get("matches") or []):
-                from .integrations import cs2
-                cs2.merge_demo_matches()  # a parsed demo replaces the live-tracked copy (and finds its video frames)
-            for gid in {m.get("game_id") for m in b.get("matches") or []} & set(improve.GAMES):
-                improve.run_async(gid)  # review the new deaths and update focus habits
+            for p in b.get("patches") or []:  # fields added to a stored match later (e.g. a saved replay read)
+                old = db.get_match(p.get("id"))
+                if old and isinstance(p.get("set"), dict):
+                    db.ingest(matches=[{"id": old["id"], "game_id": old["game_id"], "ts": old["ts"],
+                                        "data": {**(old["data"] or {}), **p["set"]}}])
+            for gid, ms in by_game.items():
+                plugin = games.for_game_id(gid)
+                if plugin:
+                    plugin.matches_ingested(ms)
+                    if plugin.death_reviews:
+                        improve.run_async(gid)  # review the new deaths and update focus habits
+            # Tips catch up once the burst is over (and after the death reviews); unchanged data is skipped then.
+            for gid in set(by_game) | {s.get("game_id") for s in b.get("snapshots") or []}:
+                if gid:
+                    tips.request(gid, delay=90 if gid in by_game else 150)
             return self._json({"ok": True})
         if path == "/api/agent/transcripts" and method == "POST":
             kb.relay.deliver(self._body().get("results") or {})
@@ -340,7 +382,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"ok": True})
         if path == "/api/agent/known_matches" and method == "GET":
             min_v = int(qs.get("min_v", ["0"])[0] or 0)
-            return self._json({"ids": db.known_matches(qs.get("game_id", [""])[0], min_v=min_v)})
+            return self._json({"ids": db.known_matches(qs.get("game_id", [""])[0], min_v=min_v),
+                               "patches": True})  # tells the agent this server applies ingest patches
         return self._json({"error": "not found"}, 404)
 
     # --- dashboard API ---
@@ -382,6 +425,8 @@ class Handler(BaseHTTPRequestHandler):
                 db.update_game(gid, **{k: b[k] for k in ("hidden", "tracked", "notes", "name", "art_override") if k in b})
                 if "tracked" in b:
                     STATE.push({"type": "reload"})
+                if "notes" in b:
+                    tips.request(gid, delay=20, eager=True)  # notes say where you are: the tips follow
                 return self._json({"ok": True})
             if action is None and method == "DELETE":
                 db.delete_game(gid)
@@ -402,11 +447,9 @@ class Handler(BaseHTTPRequestHandler):
                 except RuntimeError as e:  # friendly, user-fixable problems (no key, rate limit...)
                     return self._json({"error": str(e)}, 400)
         if path == "/api/coach/conversations" and method == "GET":
-            from . import coach
-            comp = lambda g: any(i.key in coach.COMPETITIVE and i.applies(g) for i in INTEGRATIONS)
             return self._json({"conversations": conversations(),
                                "games": [{"id": g["id"], "name": g["name"], "cover": art.for_game(g).get("cover"),
-                                          "competitive": comp(g)} for g in db.library() if not g.get("hidden")]})
+                                          "competitive": games.is_competitive(g)} for g in db.library() if not g.get("hidden")]})
         cm = re.fullmatch(r"/api/coach/conversations/([^/]+)/(\d+)", path)
         if cm:
             cgid, gen = unquote(cm.group(1)), int(cm.group(2))
@@ -420,6 +463,16 @@ class Handler(BaseHTTPRequestHandler):
                 from . import coach
                 coach.delete_conversation(cgid, gen)
                 return self._json({"ok": True})
+        if path == "/api/coach/models" and method == "GET":
+            from . import coach
+            return self._json(coach.models())
+        gm = re.fullmatch(r"/api/coach/chatgpt(?:/(start|finish|signout))?", path)
+        if gm and (method == "POST") == bool(gm.group(1)):
+            from . import coach
+            try:
+                return self._json(coach.chatgpt(gm.group(1), str(self._body().get("url") or "") if method == "POST" else None))
+            except RuntimeError as e:
+                return self._json({"error": str(e)}, 400)
         if path == "/api/coach/ask" and method == "POST":
             b = self._body()
             try:
@@ -428,11 +481,29 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": "That game isn't in the library any more."}, 404)
             except RuntimeError as e:
                 return self._json({"error": str(e)}, 400)
+        tm = re.fullmatch(r"/api/games/([^/]+)/tips(/refresh|/dismiss)?", path)
+        if tm:
+            tgid, sub = unquote(tm.group(1)), tm.group(2) or ""
+            g = db.get_game(tgid)
+            if not g:
+                return self._json({"error": "unknown game"}, 404)
+            if sub == "/refresh" and method == "POST":
+                if not config.get("anthropic_api_key"):
+                    return self._json({"error": "Add your Claude API key in Settings first."}, 400)
+                tips.request(tgid, force=True)
+            elif sub == "/dismiss" and method == "POST":
+                try:
+                    tips.dismiss(tgid, self._body().get("title"))
+                except ValueError as e:
+                    return self._json({"error": str(e)}, 400)
+            elif sub or method != "GET":
+                return self._json({"error": "not found"}, 404)
+            return self._json(tips.summary(tgid, g))
         im = re.fullmatch(r"/api/games/([^/]+)/improve(/review|/focus|/feedback)?", path)
         if im:
             igid, sub = unquote(im.group(1)), im.group(2) or ""
-            if igid not in improve.GAMES:
-                return self._json({"error": "Improvement reviews are for VALORANT and CS2."}, 404)
+            if not improve.supports(igid):
+                return self._json({"error": "This game has no improvement reviews."}, 404)
             if not sub and method == "GET":
                 return self._json(improve.summary(igid, full=True))
             if sub == "/review" and method == "POST":
@@ -489,7 +560,10 @@ class Handler(BaseHTTPRequestHandler):
             if not match:
                 return self._json({"error": "unknown match"}, 404)
             game = db.get_game(match["game_id"]) or {}
+            plugin = games.for_game_id(match["game_id"])
             return self._json({"match": match, "game": {"id": match["game_id"], "name": game.get("name")},
+                               "view": plugin.match_view if plugin else None,  # which match page the dashboard draws
+                               "extra": plugin.match_extra(match["id"], match["data"] or {}) if plugin else None,
                                "reviews": improve.reviewed(match["id"]), "coach": match_coach(match["game_id"], match["id"]),
                                "frames": improve.frames_for(dict(match["data"] or {}, _id=match["id"]))})
         if path == "/api/scan" and method == "POST":
@@ -507,15 +581,18 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def serve(host="127.0.0.1", port=None, background=True):
-    """background=False skips the jobs that fetch from the internet (cover art, CS2 radars, guides); the demo does."""
+    """background=False skips the jobs that fetch from the internet (cover art, the plugins' static assets such as CS2
+    radars, guides, tips); the demo does."""
     db.init()
     improve.init()
+    tips.init()
     config.agent_token()
     if background:
         art.refresh_async()
-        from . import radar
-        radar.ensure_async()
+        for plugin in games.all_plugins():
+            plugin.server_start()
         kb.start_scheduler()
+        tips.start()
     port = port or int(config.get("web_port") or 8787)
     httpd = ThreadingHTTPServer((host, port), Handler)
     httpd.daemon_threads = True

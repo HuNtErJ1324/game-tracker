@@ -1,12 +1,18 @@
 """Reads how you move and shoot while a supported shooter is in focus, for the improvement reviews.
 
 Uses Windows Raw Input in passive mode (RIDEV_INPUTSINK on a message-only window): nothing is hooked or injected
-and no input is ever sent, the same way voice-chat push-to-talk works. Only movement, crouch, walk and jump keys and
-the ability and weapon-slot keys (so ability casts, knife swings and plants aren't counted as shots), and the mouse
-buttons and movement are recorded, only while the game's window is in front, so nothing you type can be read back. Logs stay on this PC (data/inputs) and are deleted after two weeks; matches only get small summaries.
+and no input is ever sent, the same way voice-chat push-to-talk works. Only movement, crouch, walk and jump keys, the
+ability and weapon-slot keys (so ability casts, knife swings and plants aren't counted as shots; a game's plugin can
+add the keys you bound to those in that game), and the mouse buttons and movement are recorded, only while the game's
+window is in front, so nothing you type can be read back. Logs stay on this PC (data/inputs) and are deleted after two
+weeks; matches only get small summaries.
 
-Log lines: "k,<ms>,<key>,<1|0>" key down/up · "b,<ms>,<L|R>,<1|0>" mouse button · "m,<ms>,<dx>,<dy>" mouse movement
-summed per 25 ms · "f,<ms>,<game id or ->" which game had focus.
+Log lines: "k,<ms>,<key>,<1|0>" key down/up · "b,<ms>,<L|R|M|X1|X2>,<1|0>" mouse button (X1, X2: the thumb buttons) ·
+"m,<ms>,<dx>,<dy>" mouse movement summed per 25 ms · "f,<ms>,<game id or ->" which game had focus · "r,<ms>,<names>"
+the keys and buttons being recorded beyond the fixed ones (written when a game comes to the front).
+Key names: "u1".."u4" are the C, Q, E and X keys and "g1".."g4" the 1-4 keys whatever they do in the game; other keys
+are "v" and their virtual-key code in hex (e.g. "v46" for F). What a key does comes from the game's binds when the
+log is read (see `Log`).
 """
 import bisect
 import glob
@@ -24,10 +30,14 @@ BIN_MS = 25
 # C Q E X abilities and 1-4 weapon slots (VALORANT defaults), to tell gunfire from ability casts and knife swings.
 KEYS = {0x57: "w", 0x41: "a", 0x53: "s", 0x44: "d", 0x11: "c", 0x10: "h", 0x20: "j",
         0x43: "u1", 0x51: "u2", 0x45: "u3", 0x58: "u4", 0x31: "g1", 0x32: "g2", 0x33: "g3", 0x34: "g4"}
-ABILITY = ("u1", "u2", "u3", "u4")
-SLOT = {"g1": "gun", "g2": "gun", "g3": "knife", "g4": "spike"}
+BUTTONS = ((0x1, "L", 1), (0x2, "L", 0), (0x4, "R", 1), (0x8, "R", 0), (0x10, "M", 1), (0x20, "M", 0),
+           (0x40, "X1", 1), (0x80, "X1", 0), (0x100, "X2", 1), (0x200, "X2", 0))  # Raw Input button flags
+NEW_BUTTONS = ("M", "X1", "X2")  # recorded since 2026-11-30; older logs have L and R only
+# What each key does unless the game's binds say otherwise (VALORANT's defaults): an ability slot (c: C grenade,
+# q: ability 1, e: ability 2, x: ultimate), a weapon slot (gun, knife, spike), or "last" (back to the last weapon).
+DEFAULT_BINDS = {"u1": "c", "u2": "q", "u3": "e", "u4": "x", "g1": "gun", "g2": "gun", "g3": "knife", "g4": "spike"}
+ABILITY_ACTIONS = ("c", "q", "e", "x")
 STARTING_MS = 150  # a movement key pressed this recently hasn't built up speed yet
-ABILITY_SLOT = {"u1": "c", "u2": "q", "u3": "e", "u4": "x"}  # VALORANT: C grenade, Q ability 1, E ability 2, X ultimate
 MOVE = ("w", "a", "s", "d")
 OPPOSITE = {"w": "s", "s": "w", "a": "d", "d": "a"}
 
@@ -35,10 +45,13 @@ OPPOSITE = {"w": "s", "s": "w", "a": "d", "d": "a"}
 # ---------------- recording (gaming PC) ----------------
 
 class Recorder:
-    def __init__(self, game_for_pid, enabled_games):
-        """game_for_pid(pid) -> game id or None; enabled_games: ids to record (VALORANT, CS2)."""
+    def __init__(self, game_for_pid, enabled_games, keys_for=None):
+        """game_for_pid(pid) -> game id or None; enabled_games: ids to record (the games whose plugins set reads_inputs);
+        keys_for(game id) -> {virtual-key code: name}: more keys to record while that game is in front."""
         self.game_for_pid = game_for_pid
         self.enabled = set(enabled_games)
+        self.keys_for = keys_for
+        self.extra = {}
         self.focus = None
         self.focus_checked = 0.0
         self.held = set()
@@ -64,6 +77,8 @@ class Recorder:
             os.makedirs(INPUT_DIR, exist_ok=True)
             self.fh = open(os.path.join(INPUT_DIR, f"inputs-{hour}.log"), "a", encoding="ascii")
             self.file_hour = hour
+            if self.focus:  # each file says what it records, for a game that was in front all along
+                lines.insert(0, self._recording_line(int(time.time() * 1000)))
         self.fh.write("\n".join(lines) + "\n")
         self.fh.flush()
 
@@ -100,7 +115,18 @@ class Recorder:
                 self.held.clear()
             self.focus = gid
             self._emit(f"f,{int(now * 1000)},{gid or '-'}")
+            if gid:
+                try:
+                    extra = (self.keys_for(gid) if self.keys_for else None) or {}
+                except Exception as e:
+                    print(f"[inputs] couldn't read {gid}'s keybinds: {type(e).__name__}: {e}")
+                    extra = {}
+                self.extra = {vk: name for vk, name in extra.items() if vk not in KEYS}
+                self._emit(self._recording_line(int(now * 1000)))
         return gid
+
+    def _recording_line(self, ms):
+        return f"r,{ms}," + " ".join(list(NEW_BUTTONS) + sorted(set(self.extra.values())))
 
     def _end_bin(self):
         if self.bin_dx or self.bin_dy:
@@ -120,13 +146,13 @@ class Recorder:
                 self.bin_start = b
             self.bin_dx += dx
             self.bin_dy += dy
-        for flag, name, down in ((0x1, "L", 1), (0x2, "L", 0), (0x4, "R", 1), (0x8, "R", 0)):
+        for flag, name, down in BUTTONS:
             if buttons & flag:
                 self._emit(f"b,{ms},{name},{down}")
 
     def on_key(self, vkey, up):
         now = time.time()
-        name = KEYS.get(vkey)
+        name = KEYS.get(vkey) or self.extra.get(vkey)
         if not name or not self._focused_game(now):
             return
         if up:
@@ -247,11 +273,15 @@ def prune():
 # ---------------- reading back ----------------
 
 class Log:
-    """Inputs between two times (unix seconds), as sorted per-kind lists in milliseconds."""
+    """Inputs between two times (unix seconds), as sorted per-kind lists in milliseconds.
 
-    def __init__(self, t0, t1, game=None):
+    binds: {key or button name: what it does} (see DEFAULT_BINDS), from the game's own keybinds when known."""
+
+    def __init__(self, t0, t1, game=None, binds=None):
         self.t0, self.t1 = int(t0 * 1000), int(t1 * 1000)
         self.game = game
+        self.binds = dict(DEFAULT_BINDS if binds is None else binds)
+        self.readable = set(KEYS.values()) | {"L", "R"}  # names this log could hold: grows with its "r" lines
         self.keys = []      # (ms, key, down)
         self.buttons = []   # (ms, button, down)
         self.mouse = []     # (ms, dx, dy)
@@ -268,9 +298,12 @@ class Log:
                         ms = int(parts[1])
                     except (IndexError, ValueError):
                         continue
+                    kind = parts[0]
+                    if kind == "r":  # what was being recorded (any time in these files)
+                        self.readable.update((parts[2] if len(parts) > 2 else "").split())
+                        continue
                     if not self.t0 <= ms <= self.t1:
                         continue
-                    kind = parts[0]
                     if kind == "k":
                         self.keys.append((ms, parts[2], parts[3] == "1"))
                     elif kind == "b":
@@ -283,6 +316,11 @@ class Log:
             lst.sort(key=lambda e: e[0])
         if game:  # only moments when that game was in front
             self.buttons = [e for e in self.buttons if self.focused(e[0]) == game]
+        self.readable.update(k for _, k, _ in self.keys)
+        self.readable.update(b for _, b, _ in self.buttons)
+        # presses of keys and buttons that do something (an ability, a weapon slot), in order
+        self.presses = sorted([(ms, k) for ms, k, down in self.keys if down and k in self.binds]
+                              + [(ms, b) for ms, b, down in self.buttons if down and b in self.binds and b not in ("L", "R")])
         self.clicks = [ms for ms, b, down in self.buttons if b == "L" and down]
         self.kind = self._classify()
         self.gun_clicks = [ms for ms in self.clicks if self.kind.get(ms) == "gun"]
@@ -290,16 +328,20 @@ class Log:
 
     def _classify(self):
         """'gun', 'cast', 'knife' or 'spike' for each left click. An ability key arms a cast that the next click (or a
-        right-click) uses up; slot 3 is the knife and 4 the spike until a gun slot is picked again. Logs from before
-        these keys were recorded have no such presses, so every click counts as gunfire there."""
-        events = [(ms, 0, k, down) for ms, k, down in self.keys if down and (k in ABILITY or k in SLOT)]
-        events += [(ms, 1, b, True) for ms, b, down in self.buttons if down and b in ("L", "R")]
-        out, slot, armed = {}, "gun", None
-        for ms, _, what, _ in sorted(events):
-            if what in ABILITY:
+        right-click) uses up; the melee key means the knife and the spike key the spike until a gun is picked again.
+        Logs from before these keys were recorded have no such presses, so every click counts as gunfire there."""
+        events = [(ms, 0, k) for ms, k in self.presses] + [(ms, 1, b) for ms, b, down in self.buttons if down and b in ("L", "R")]
+        out, slot, prev, armed = {}, "gun", "gun", None
+        for ms, src, what in sorted(events):
+            act = self.binds.get(what) if src == 0 else None
+            if act in ABILITY_ACTIONS:
                 armed = ms
-            elif what in SLOT:
-                slot, armed = SLOT[what], None
+            elif act == "last":
+                slot, prev, armed = prev, slot, None
+            elif act:
+                if act != slot:
+                    slot, prev = act, slot
+                armed = None
             elif what == "R":
                 if armed is not None and ms - armed < 6000:
                     armed = None  # alt-fire cast
@@ -433,12 +475,13 @@ def align(log, kill_times, window=120.0):
 
 
 def ability_presses(log, t0_ms, t1_ms, repeat_ms=300, throw_ms=6000):
-    """C, Q, E and X presses in a stretch of play, as [(ms, slot, throw ms)]. slot is "c", "q", "e" or "x". The throw
-    is the left or right click that sent it (the first within 6 s, before another ability or weapon key), or None when
+    """Ability presses in a stretch of play, read through the log's binds, as [(ms, slot, throw ms)]. slot is "c",
+    "q", "e" or "x" (the grenade, ability 1, ability 2 and ultimate slots, whichever keys they're on). The throw is
+    the left or right click that sent it (the first within 6 s, before another ability or weapon key), or None when
     the key itself set it off or it was cancelled. Pressing the same key again within 300 ms counts once."""
     keys, last = [], {}
-    for ms, k, down in log.keys:
-        if not down or not (k in ABILITY_SLOT or k in SLOT) or (log.game and log.focused(ms) != log.game):
+    for ms, k in log.presses:
+        if log.game and log.focused(ms) != log.game:
             continue
         if ms - last.get(k, -10 ** 15) >= repeat_ms:  # a quick repeat of the same key is the same press
             keys.append((ms, k))
@@ -446,12 +489,13 @@ def ability_presses(log, t0_ms, t1_ms, repeat_ms=300, throw_ms=6000):
     clicks = [ms for ms, b, down in log.buttons if down and b in ("L", "R")]
     out = []
     for i, (ms, k) in enumerate(keys):
-        if k not in ABILITY_SLOT or not t0_ms <= ms <= t1_ms:
+        slot = log.binds.get(k)
+        if slot not in ABILITY_ACTIONS or not t0_ms <= ms <= t1_ms:
             continue
         nxt = keys[i + 1][0] if i + 1 < len(keys) else float("inf")
         j = bisect.bisect_right(clicks, ms)
         throw = clicks[j] if j < len(clicks) and clicks[j] - ms <= throw_ms and clicks[j] < nxt else None
-        out.append((ms, ABILITY_SLOT[k], throw))
+        out.append((ms, slot, throw))
     return out
 
 

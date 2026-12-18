@@ -7,7 +7,7 @@ import re
 import string
 import winreg
 
-from . import vdf
+from . import games, vdf
 
 # Processes that live inside game folders but don't mean "playing".
 HELPER_EXE = re.compile(
@@ -16,12 +16,6 @@ HELPER_EXE = re.compile(
     r"activationui|cleanup|installer|browser|bootstrapper|vconsole|launchhelper|inject)",
     re.I,
 )
-
-# Games whose folder also hosts a long-running client/lobby: only these exes count as playing.
-STRICT_EXES = {
-    "riot:valorant": ["VALORANT-Win64-Shipping.exe"],
-    "riot:league_of_legends": ["League of Legends.exe"],
-}
 
 RIOT_NAMES = {
     "valorant": "VALORANT",
@@ -84,7 +78,8 @@ def _game(gid, source, name, install_dir, **extra):
         "source": source,
         "name": name,
         "install_dir": os.path.normpath(install_dir) if install_dir else "",
-        "strict_exes": STRICT_EXES.get(gid, []),
+        # games whose folder also hosts a long-running client/lobby: only these exes count as playing
+        "strict_exes": games.strict_exes().get(gid, []),
         "extra": extra,
     }
 
