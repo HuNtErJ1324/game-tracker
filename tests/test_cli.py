@@ -123,6 +123,27 @@ def test_data_folder(monkeypatch, tmp_path):
     assert datadir.find() == os.path.join(str(tmp_path / "home"), ".local", "share", "gametracker")
 
 
+def test_hints_name_a_command_that_works_here(monkeypatch, tmp_path):
+    """The commands the server suggests (`... token`) are run the way it was started: there's no `gametracker` on
+    the PATH with uvx, or in a copy of the repository."""
+    monkeypatch.setattr(cli, "_in_container", lambda: False)
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(sys, "argv", ["/home/someone/game-tracker/.venv/bin/gametracker", "server"])
+    assert cli._command("token") == "uv run gametracker token"  # this copy of the repository
+    monkeypatch.setattr(sys, "argv", [os.path.join(ROOT, "gametracker", "__main__.py"), "server"])
+    assert cli._command("token") == "python -m gametracker token"
+    monkeypatch.setattr(sys, "platform", "win32")
+    assert cli._command("token") == "start.bat token"
+    monkeypatch.setattr(datadir, "ROOT", str(tmp_path / "site-packages"))  # installed as a package (uvx)
+    assert cli._command("token") == f"{RUN} token"
+    assert cli._started("Game Tracker demo", "at http://localhost:8788", 8788).startswith(
+        "Game Tracker demo at http://localhost:8788")
+    monkeypatch.setattr(cli, "_in_container", lambda: True)
+    assert cli._command("token") == "docker compose exec gametracker gametracker token"
+    # the container's own port and localhost are not where the host reaches it
+    assert "localhost" not in cli._started("Game Tracker demo", "at http://localhost:8787", 8787)
+
+
 def test_no_tracking_on_top_of_the_demos_data(tmp_path):
     """A data folder the demo filled (e.g. a Docker volume that showed the demo) is refused by the real server, rather
     than mixing made-up data with yours."""

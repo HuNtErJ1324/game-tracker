@@ -49,10 +49,26 @@ def _data_folder():
     """Print the data folder, and refuse one the demo filled: real tracking on top of made-up data would mix the two."""
     from . import config, datadir
     if os.path.exists(os.path.join(config.DATA_DIR, datadir.DEMO_MARKER)):
-        where = " (./data next to docker-compose.yml)" if os.path.exists("/.dockerenv") else ""
+        where = " (./data next to docker-compose.yml)" if _in_container() else ""
         sys.exit(f"{config.DATA_DIR}{where} holds the demo's made-up data. Delete that folder (or point "
                  "GAMETRACKER_DATA at another one) to start tracking for real.")
     print(f"Data folder: {config.DATA_DIR}")
+
+
+def _in_container():
+    return os.path.exists("/.dockerenv")
+
+
+def _command(sub):
+    """How to run another gametracker command the way this one was started, for the hints printed."""
+    from . import datadir
+    if _in_container():
+        return f"docker compose exec gametracker gametracker {sub}"
+    if not datadir.in_checkout():
+        return f"{RUN} {sub}"  # installed by uvx, which puts no `gametracker` on the PATH
+    if sys.platform == "win32":
+        return f"start.bat {sub}"
+    return f"{'python -m' if os.path.basename(sys.argv[0]) == '__main__.py' else 'uv run'} gametracker {sub}"
 
 
 def _browse(url):
@@ -60,6 +76,15 @@ def _browse(url):
     text browser in the terminal, if it found one)."""
     if sys.platform in ("win32", "darwin") or os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"):
         webbrowser.open(url)
+
+
+def _started(what, where, port):
+    """The line a server prints when it starts. In a container the address it's reached at is Docker's call:
+    docker-compose.yml publishes the port on the host's loopback, as PORT from .env."""
+    if _in_container():
+        return (f"{what} on port {port} in the container; Docker publishes it on the host "
+                "(PORT in .env, 8787 by default).")
+    return f"{what} {where}  (Ctrl+C to stop)"
 
 
 def cmd_all(args):
@@ -89,11 +114,9 @@ def cmd_server(args):
     _data_folder()
     port = args.port or int(config.get("web_port") or 8787)
     httpd = server.serve(args.host, port)
-    print(f"Game Tracker server on http://{args.host}:{port}  (Ctrl+C to stop)")
-    in_container = os.path.exists("/.dockerenv")  # Docker maps the port; the bind address is the compose file's call
-    token = "docker compose exec gametracker gametracker token" if in_container else "gametracker token"
-    print(f"Agent token: see Settings in the dashboard, or run `{token}`.")
-    if args.host in ("0.0.0.0", "::") and not in_container:
+    print(_started("Game Tracker server", f"on http://{args.host}:{port}", port))
+    print(f"Agent token: see Settings in the dashboard, or run `{_command('token')}`.")
+    if args.host in ("0.0.0.0", "::") and not _in_container():  # in Docker the bind address is the compose file's call
         print("Note: listening on all interfaces. Prefer --host 127.0.0.1 behind `tailscale serve`, "
               "or bind to this machine's Tailscale IP.")
     if not args.cmd and not args.no_browser:  # started with no command on a Mac or Linux desktop
@@ -135,8 +158,9 @@ def cmd_scan(args):
 def cmd_demo(args):
     from . import demo
     httpd, folder, keep = demo.start(args.host, args.port)
-    url = f"http://localhost:{httpd.server_address[1]}"
-    print(f"Game Tracker demo at {url}  (Ctrl+C to stop)")
+    port = httpd.server_address[1]
+    url = f"http://localhost:{port}"
+    print(_started("Game Tracker demo", f"at {url}", port))
     print(f"Made-up data in {folder}" + ("" if keep else ", deleted when the demo stops"))
     if not args.no_browser:
         _browse(url)

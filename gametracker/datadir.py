@@ -7,13 +7,18 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEMO_MARKER = ".gametracker-demo"  # in a folder the demo filled with made-up data
 
 
+def in_checkout():
+    """Whether this runs from a copy of the repository (start.bat, `uv run`), not installed as a package (uvx)."""
+    return any(os.path.exists(os.path.join(ROOT, m)) for m in ("pyproject.toml", ".git"))
+
+
 def find():
     """GAMETRACKER_DATA if set; data/ next to the code when it runs from a copy of the repository (start.bat,
     `uv run`), as it always has; otherwise, when it's installed as a package (uvx), a folder of your own:
     %LOCALAPPDATA%\\GameTracker\\data, ~/Library/Application Support/GameTracker or $XDG_DATA_HOME/gametracker."""
     if os.environ.get("GAMETRACKER_DATA"):
         return os.path.abspath(os.environ["GAMETRACKER_DATA"])
-    if any(os.path.exists(os.path.join(ROOT, m)) for m in ("pyproject.toml", ".git")):
+    if in_checkout():
         return os.path.join(ROOT, "data")
     home = os.path.expanduser("~")
     if sys.platform == "win32":
