@@ -379,7 +379,7 @@ def deadlock_meta(hero=None, enemy=None, min_rank=None, max_rank=None, days=30):
                        f"{round((i.get('avg_buy_time_s') or 0) / 60)} | {_pct(i.get('wins') or 0, i['matches'])}%")
     total = sum(a.get("matches") or 0 for a in maxed)
     out.append("Ability maxed first: " + "; ".join(
-        f"{names['abilities'].get(str(a['ability_id']), f'ability {a["ability_id"]}') if a.get('ability_id') else 'none maxed'} "
+        f"{names['abilities'].get(str(a['ability_id']), 'ability ' + str(a['ability_id'])) if a.get('ability_id') else 'none maxed'} "
         f"{_pct(a.get('matches') or 0, total, 0)}% of players, won {_pct(a.get('wins') or 0, a.get('matches'))}%"
         for a in sorted(maxed, key=lambda a: -(a.get("matches") or 0))))
     lanes.sort(key=lambda c: -((c.get("wins") or 0) / max(c.get("matches_played") or 1, 1)))
