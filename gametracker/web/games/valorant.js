@@ -15,28 +15,28 @@ let vr = null;         // the round replay's state while a VALORANT match is ope
 // ---------------- routing between known positions ----------------
 
 // The minimap's opaque pixels are the floor. Read once per map (served by the tracker, so its pixels can be read).
+// In the demo /valmap/ redirects to valorant-api.com, which sends its CORS header only to requests that ask (and
+// doesn't say Vary: Origin): the copy an ordinary <image> of the same minimap left in the browser's cache has none,
+// and reading the pixels through it would fail. So this read goes past the cache, as a CORS request of its own.
 const valGrids = {};
 function valGrid(uuid) {
   if (!/^[0-9a-f-]{36}$/.test(uuid || "")) return Promise.resolve(null);
   if (!valGrids[uuid]) {
-    valGrids[uuid] = new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => {
-        try {
-          const c = document.createElement("canvas");
-          c.width = c.height = VAL_GRID;
-          const g = c.getContext("2d", { willReadFrequently: true });
-          g.drawImage(img, 0, 0, VAL_GRID, VAL_GRID);
-          const px = g.getImageData(0, 0, VAL_GRID, VAL_GRID).data, walk = new Uint8Array(VAL_GRID * VAL_GRID);
-          let n = 0;
-          for (let i = 0; i < walk.length; i++) n += (walk[i] = px[i * 4 + 3] > 90 ? 1 : 0);
-          resolve(n > walk.length * 0.05 ? walk : null);  // a minimap without transparency: no routing
-        } catch (e) { resolve(null); }
-      };
-      img.onerror = () => resolve(null);
-      img.crossOrigin = "anonymous";  // readable even when /valmap/ redirects to valorant-api.com (the demo)
-      img.src = `/valmap/${uuid}.png`;
-    });
+    valGrids[uuid] = fetch(`/valmap/${uuid}.png`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.blob() : null))
+      .then((b) => (b ? createImageBitmap(b) : null))
+      .then((img) => {
+        if (!img) return null;
+        const c = document.createElement("canvas");
+        c.width = c.height = VAL_GRID;
+        const g = c.getContext("2d", { willReadFrequently: true });
+        g.drawImage(img, 0, 0, VAL_GRID, VAL_GRID);
+        const px = g.getImageData(0, 0, VAL_GRID, VAL_GRID).data, walk = new Uint8Array(VAL_GRID * VAL_GRID);
+        let n = 0;
+        for (let i = 0; i < walk.length; i++) n += (walk[i] = px[i * 4 + 3] > 90 ? 1 : 0);
+        return n > walk.length * 0.05 ? walk : null;  // a minimap without transparency: no routing
+      })
+      .catch(() => null);
   }
   return valGrids[uuid];
 }
