@@ -208,7 +208,9 @@ def summarize(m, account_id, static, names=None):
         oid, team = o.get("team_objective_id"), o.get("team")
         lane_n = oid if 1 <= oid <= 4 else oid - 4 if 5 <= oid <= 8 else oid - 11 if 12 <= oid <= 15 else None
         tier = "tier1" if 1 <= oid <= 4 else "tier2" if lane_n else None
-        key = f"team{team}_{tier}_{lane_n}" if tier else {9: f"team{team}_titan", 0: f"team{team}_core"}.get(oid)
+        # Both of the Patron's phases (9, then 0) are marked where the Patron stands: deadlock-api's "core" spots are
+        # off the minimap's drawn area (one on its top edge).
+        key = f"team{team}_{tier}_{lane_n}" if tier else f"team{team}_titan" if oid in (0, 9) else None
         xy = mp["objectives"].get(key) or [None, None]
         lane = content.lane_at(static, xy[0]) if xy[0] is not None and lane_n else None
         if 12 <= oid <= 15:

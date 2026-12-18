@@ -204,6 +204,10 @@ def test_match_pages_have_their_extras(crawled):
     from gametracker.games.league.common import MATCH_VERSION
     lol = [d for d in by_view["league"] if d["match"]["data"].get("v") == MATCH_VERSION]
     assert lol and all(len(d["match"]["data"]["scoreboard"]) == 10 for d in lol if d["match"]["data"]["map_id"] == 11)
+    # Deadlock's objective squares sit on the minimap, not on its edge (deadlock-api's "core" spots do)
+    objs = [o for d in by_view["deadlock"] for o in d["match"]["data"]["objectives"] if o["x"] is not None]
+    assert objs and all(0.02 < o["x"] < 0.98 and 0.02 < o["y"] < 0.98 for o in objs), \
+        [o for o in objs if not (0.02 < o["x"] < 0.98 and 0.02 < o["y"] < 0.98)]
 
 
 def test_static_routes(crawled, demo):

@@ -43,8 +43,9 @@ async function viewMatch(mid) {
 
 // `replay` is a game's round replay sharing the panel with the map of marks, when the match has one:
 // {round, stage, show(on), play(n, t), onRound}. It is then the first kind, and selecting a round plays it.
-function wireRoundMap(m, rounds, replay) {
-  state.mm = { m, round: replay ? replay.round : null, kind: replay ? "replay" : "death" };
+// opts.cs2: a CS2 match, where it's the bomb rather than the spike.
+function wireRoundMap(m, rounds, replay, opts = {}) {
+  state.mm = { m, round: replay ? replay.round : null, kind: replay ? "replay" : "death", plant: plantName(opts) };
   const sync = () => {
     const st = state.mm;
     document.querySelectorAll("#mm-kind .chip").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === st.kind)));
@@ -110,6 +111,8 @@ function abilitiesPanelHtml(a) {
     <p class="note">From your ability key presses, ${a.keys ? "read through your own VALORANT keybinds, " : ""}lined up with the match and checked against Riot's count of casts. Times are after the barriers drop.${a.status === "off" ? " Some don't match Riot's count (cancelled casts or re-presses?), so treat those times as rough." : ""}${unread.length ? ` ${unread.map((k) => esc(abilityKey(a, k))).join(" and ")} ${unread.length > 1 ? "weren't" : "wasn't"} being read when this match was played (the tracker has read mouse thumb buttons since November 30), so ${unread.length > 1 ? "those abilities are" : "that ability is"} left out here and in the death reviews.` : ""}</p></section>`;
 }
 
+const plantName = (opts) => (opts.cs2 ? "Bomb" : "Spike");
+
 function roundsListHtml(rounds, opts = {}) {
   let prevSide = null;
   return rounds.map((r) => {
@@ -118,7 +121,7 @@ function roundsListHtml(rounds, opts = {}) {
     const d = r.death;
     const kills = r.kills.map((k) => `${esc(k.weapon)} on ${esc(k.victim)} <span class="muted">${mmss(k.t)}${k.area ? `, ${esc(k.area)}` : ""}</span>`);
     const badges = [r.fk ? `<span class="badge good">First kill</span>` : "", r.fd ? `<span class="badge bad">First death</span>` : "",
-      r.traded ? `<span class="badge">Traded</span>` : "", r.plant ? `<span class="badge">Spike ${esc(r.plant.site)} ${mmss(r.plant.t)}</span>` : ""].join("");
+      r.traded ? `<span class="badge">Traded</span>` : "", r.plant ? `<span class="badge">${plantName(opts)} ${esc(r.plant.site)} ${mmss(r.plant.t)}</span>` : ""].join("");
     const feed = (r.feed || []).map((f) => `<li data-t="${Number(f.t) || 0}"><span class="${f.ks}">${esc(f.killer)}</span> <span class="muted">${esc(f.weapon)}</span> <span class="${f.vs}">${esc(f.victim)}</span> <span class="muted">${mmss(f.t)}</span></li>`).join("");
     return `${half}<li class="round ${r.won ? "won" : "lost"}" data-n="${r.n}" tabindex="0" role="button" aria-label="Round ${r.n + 1}">
       <div class="rhead"><span class="rnum">${r.n + 1}</span>
@@ -188,8 +191,8 @@ function drawMatchMap() {
     }
     if (st.round != null && r.plant && r.plant.x != null) {
       const x = r.plant.x * 1000, y = r.plant.y * 1000;
-      marks += `<g data-p="${pts.length}"><rect x="${x - 12}" y="${y - 12}" width="24" height="24" rx="4" class="plant"/><text x="${x}" y="${y + 6}" text-anchor="middle" class="ptn dark">S</text></g>`;
-      pts.push(`<b>Spike planted on ${esc(r.plant.site)}</b>at ${mmss(r.plant.t)}`);
+      marks += `<g data-p="${pts.length}"><rect x="${x - 12}" y="${y - 12}" width="24" height="24" rx="4" class="plant"/><text x="${x}" y="${y + 6}" text-anchor="middle" class="ptn dark">${st.plant[0]}</text></g>`;
+      pts.push(`<b>${st.plant} planted on ${esc(r.plant.site)}</b>at ${mmss(r.plant.t)}`);
     }
   }
   const legend = [

@@ -277,7 +277,7 @@ function viewCs2DemoMatch(res, mid) {
     <section class="panel"><div class="section-head"><h2>Scoreboard</h2></div>${scoreboardHtml(m.scoreboard || [], true, { cs2: true })}</section>
     ${matchCoachHtml("Reads every round of this demo: positions, utility and the full scoreboard.")}`;
   setBg(document.getElementById("banner"), safeUrl(m.map_icon));
-  wireRoundMap(m, rounds, replay ? csReplay(m, tracks) : null);
+  wireRoundMap(m, rounds, replay ? csReplay(m, tracks) : null, { cs2: true });
   drawEconomy(document.getElementById("econ"), rounds);
   wireMatchCoach(gid, mid, res.coach, "The coach is going through the demo. This can take a minute or two.");
 }
