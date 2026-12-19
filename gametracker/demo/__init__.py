@@ -177,7 +177,25 @@ def _sessions(now):
                 break
             out.append([g, t, t + mins * 60])
             t += mins * 60 + R.uniform(5, 35) * 60
-    return [s for s in out if s[2] < now - 600]
+    out = [s for s in out if s[2] < now - 600]
+    for g in (CS2, LOL, DL):  # every game with match pages gets one, whatever weekday today is
+        if not any(s[0] == g for s in out):
+            _one_more_evening(out, g, now)
+    return out
+
+
+def _one_more_evening(out, game, now):
+    """Add a session of `game` on the latest day of its ROTATION run that has room after that day's last session.
+    It draws nothing from R, so the rest of the demo stays the same."""
+    lo, hi, _, mins = ROTATION[game]
+    for d in range(lo, hi + 1):
+        base = day_start(d)
+        ends = [e for _, s, e in out if base <= s < base + 86400]
+        t = max(ends) + 20 * 60 if ends else base + 19 * 3600
+        if t + mins * 60 < min(base + 23.5 * 3600, now - 600):
+            out.append([game, t, t + mins * 60])
+            out.sort(key=lambda s: s[1])
+            return
 
 
 def _library(sessions, now):
