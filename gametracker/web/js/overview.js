@@ -109,7 +109,7 @@ function setupHtml(d) {
       ${tracker}
       ${step(s.played, "Play something", "Start any game. A session timer appears at the top of this page, and stats sync on their own when you finish.")}
       ${step(s.claude, "Add a Claude API key", `For the coach, the improvement tips, death reviews and guide notes. Everything else works without one. <a href="#/settings">Settings</a>`, true)}
-      ${step(s.prime_agent, "Install prime-agent", `Gives the coach memory, your full data and tools, and GPT models on your ChatGPT plan. Without it, Claude models answer through the Claude API directly. <a href="https://github.com/HuNtErJ1324/game-tracker#coach-harness" target="_blank" rel="noopener">How</a>`, true)}
+      ${step(s.prime_agent, "Install prime-agent", `Gives the coach memory, your full data and tools, and GPT models on your ChatGPT plan. Without it, Claude models answer through the Claude API directly. <a href="https://github.com/HuNtErJ1324/game-tracker/blob/main/docs/coach.md#coach-harness" target="_blank" rel="noopener">How</a>`, true)}
       ${step(extras.length === 2, "More sources", `${extras.length ? `Added: ${extras.join(", ")}. ` : ""}An Overwatch BattleTag for Overwatch stats, and a YouTube API key for the guides knowledge base. <a href="#/settings">Settings</a>`, true)}
     </ol>
   </section>`;

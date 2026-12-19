@@ -273,7 +273,8 @@ def _bin():
         raise RuntimeError(
             "prime-agent isn't installed in the coach container. Rebuild it (docker compose build), or check "
             "PRIME_AGENT_BIN in .env if you set one." if IN_CONTAINER else
-            "prime-agent isn't installed on this machine. Install it (see Coach harness in the README) or set "
+            "prime-agent isn't installed on this machine. Install it (see "
+            "https://github.com/HuNtErJ1324/game-tracker/blob/main/docs/coach.md#coach-harness) or set "
             "PRIME_AGENT_BIN. Claude models can do without it: Settings > Coach > Harness > None.")
     return path
 

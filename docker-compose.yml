@@ -1,6 +1,6 @@
 # The home-server half of Game Tracker: `docker compose up -d`, then `tailscale serve --bg 8787`.
 # Settings go in a .env file next to this one (all optional): TZ, PORT, PUID/PGID, ANTHROPIC_API_KEY,
-# GAMETRACKER_DEMO_IF_EMPTY. See "Run the server on a home server" in the README.
+# GAMETRACKER_DEMO_IF_EMPTY. See "Run the server on a home server" in docs/setup.md.
 services:
   gametracker:
     image: gametracker:local

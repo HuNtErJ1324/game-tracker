@@ -205,7 +205,8 @@ def _elsewhere_note(fn):
         print("This is the demo: everything you'll see is made up. Games can only be tracked on Windows.")
     print(f"To track your games, run this on your Windows gaming PC:\n\n    {RUN}\n\n"
           f"To keep the dashboard on this machine instead, run `{RUN} server` here and point the PC's tracker at it "
-          f"(Settings > Run the server elsewhere). More: {REPO}#readme\n")
+          f"(Settings > Run the server elsewhere). More: "
+          f"{REPO}/blob/main/docs/setup.md#run-the-server-on-a-home-server-tailscale\n")
 
 
 def parser():
